@@ -1,0 +1,632 @@
+[
+ {
+  "symbol": "KNTQ",
+  "token": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+  "amount": "116915608026022838272",
+  "usd": 0.20104578333774067,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "EQTSLA",
+  "token": "0x7559191f12413d122493fe43de6d0b4544c6579f",
+  "amount": "5956009",
+  "usd": 394.65,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x7559191f12413d122493fe43de6d0b4544c6579f",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "EQSPCX",
+  "token": "0x8264c91cedfe6cc078116083d5a3e198c16b1898",
+  "amount": "15001497",
+  "usd": 156.68695936376716,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x8264c91cedfe6cc078116083d5a3e198c16b1898",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "wNVDAx",
+  "token": "0x11265018bf2d5a99fb71efae73ad670203c1df44",
+  "amount": "164634455546999648",
+  "usd": 142.77321185230093,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x11265018bf2d5a99fb71efae73ad670203c1df44",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "wSPYx",
+  "token": "0x437c847644ff22cbcf0ea56896aa25504aad93b4",
+  "amount": "31584434802183160",
+  "usd": 744.20802991147,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x437c847644ff22cbcf0ea56896aa25504aad93b4",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "wQQQx",
+  "token": "0x9039ebd84ee2a0e198eb265e692390762995872c",
+  "amount": "34475100062010836",
+  "usd": 681.8077382725659,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x9039ebd84ee2a0e198eb265e692390762995872c",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "USDC",
+  "token": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+  "amount": "23505390",
+  "usd": 1.0,
+  "decimals": 6,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ },
+ {
+  "symbol": "LEASH",
+  "token": "0x0d442948a8748f0296af853c85ec054d875c010f",
+  "amount": "57502218577902030553088",
+  "usd": 0.0004087736191979394,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x0d442948a8748f0296af853c85ec054d875c010f",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "Troy",
+  "token": "0x597e37295e8ee74d55969def5007dd5afb3a6b2a",
+  "amount": "266519109714520112627712",
+  "usd": 8.819401364944383e-05,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x597e37295e8ee74d55969def5007dd5afb3a6b2a",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "CHAMELEON",
+  "token": "0xd662d66ec991a3eae4ecbda34327264c53d4cf38",
+  "amount": "177778232261945652674560",
+  "usd": 0.00013221748073952163,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xd662d66ec991a3eae4ecbda34327264c53d4cf38",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "EACCAT",
+  "token": "0x32193afd14c53f12c45a4c04eca9f7ba98e3ec71",
+  "amount": "82227197369475976396800",
+  "usd": 0.00028585906794782197,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x32193afd14c53f12c45a4c04eca9f7ba98e3ec71",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "YTR",
+  "token": "0x5ebd8efb0ff0387702365ec0baccda20621f54eb",
+  "amount": "90783973783058142724096",
+  "usd": 0.0002589156325781645,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x5ebd8efb0ff0387702365ec0baccda20621f54eb",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "UNSEEN",
+  "token": "0x6d1523348ad84210ee51d08676618ff5dd2b2819",
+  "amount": "16261896088719280046080",
+  "usd": 0.001445427388772055,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x6d1523348ad84210ee51d08676618ff5dd2b2819",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "LiquidV",
+  "token": "0xd12609ddb1cd18280c7c14fb2cb5091cfea37f2d",
+  "amount": "19649188924662155837440",
+  "usd": 0.0011962524300683903,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xd12609ddb1cd18280c7c14fb2cb5091cfea37f2d",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "PLATOMUS",
+  "token": "0x21c03e66152bcc2e9216f8334e20f30ec7aa8cde",
+  "amount": "6351856183879807883280384",
+  "usd": 3.700554502423032e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x21c03e66152bcc2e9216f8334e20f30ec7aa8cde",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "MONPERP",
+  "token": "0x2550712f54d20d8f97bb7d5754b03d429b098ee3",
+  "amount": "7344273276693767314735104",
+  "usd": 3.200505906362681e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x2550712f54d20d8f97bb7d5754b03d429b098ee3",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "AENAOS",
+  "token": "0x5db65668ccf2b92ca7a1debe05bbf2b1f8054512",
+  "amount": "7044966546424499582009344",
+  "usd": 3.3364800024394134e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x5db65668ccf2b92ca7a1debe05bbf2b1f8054512",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "ELYSIO",
+  "token": "0x7529069eae412b6a47d8fbd51330f5c19d671d42",
+  "amount": "6832406514742661633540096",
+  "usd": 3.4402797827209377e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x7529069eae412b6a47d8fbd51330f5c19d671d42",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "burn",
+  "token": "0x5a614150bdb6ee403b3f002cbcd3621a7240adc4",
+  "amount": "434721537377081749405696",
+  "usd": 5.406999188910945e-05,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x5a614150bdb6ee403b3f002cbcd3621a7240adc4",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "EARLY",
+  "token": "0x2a67aee95a8e28307d720685cf3e8b0ab10284a5",
+  "amount": "5899975332539642639548416",
+  "usd": 3.983981063507619e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x2a67aee95a8e28307d720685cf3e8b0ab10284a5",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "QOQ",
+  "token": "0x7ce4d212fa9719cbeb3646a3053435e6a788cdb5",
+  "amount": "624142103667936769172947",
+  "usd": 2.9284663150564123e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x7ce4d212fa9719cbeb3646a3053435e6a788cdb5",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "HERMES",
+  "token": "0x1de6dc5e51967671bbc85244a5ce29aef141b7d9",
+  "amount": "34800714063334135037952",
+  "usd": 0.0006754283822229145,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x1de6dc5e51967671bbc85244a5ce29aef141b7d9",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "PORTED",
+  "token": "0x21436b58f67724025a53c396f796dcd50c6d4f44",
+  "amount": "385769456745409834647552",
+  "usd": 6.093118464666964e-05,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x21436b58f67724025a53c396f796dcd50c6d4f44",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "LONGCAT",
+  "token": "0xbb5629257e6a28fe3dbd8f9eb032129fe238d7b6",
+  "amount": "304164281699371201855488",
+  "usd": 7.727860046115531e-05,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xbb5629257e6a28fe3dbd8f9eb032129fe238d7b6",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "NUM",
+  "token": "0xe9c952cd198ff412113a465d34ff2c233f6f4ca1",
+  "amount": "127618630116702897045504",
+  "usd": 0.00018418462867455263,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xe9c952cd198ff412113a465d34ff2c233f6f4ca1",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "PAPR",
+  "token": "0xeb0065826addcd2911a6c41f0df0144abb293afc",
+  "amount": "4998697518077849223823360",
+  "usd": 4.7023029329125195e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xeb0065826addcd2911a6c41f0df0144abb293afc",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "CASH",
+  "token": "0x456ec5b06993d052d6f18da7df70cfeee1c0d684",
+  "amount": "7712187170776410803404800",
+  "usd": 3.047824110009721e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x456ec5b06993d052d6f18da7df70cfeee1c0d684",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "IHG",
+  "token": "0x4470fbd1a4fa04b8bdf9158c9746855df57ca724",
+  "amount": "2868931684587135354179419",
+  "usd": 2.9495092007454854e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0x4470fbd1a4fa04b8bdf9158c9746855df57ca724",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "TAIL",
+  "token": "0xc6333959d096f151dee397ac56c9259a1127b870",
+  "amount": "430939201368804204478464",
+  "usd": 5.454456202949088e-05,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x0000000000000000000000000000000000000000",
+   "currency1": "0xc6333959d096f151dee397ac56c9259a1127b870",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "MONTRA",
+  "token": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+  "amount": "1290472848050556502016",
+  "usd": 0.018214556033091477,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+   "currency1": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "EQANT",
+  "token": "0x529f5b123d6782f0a09f59587bc87d86adc65652",
+  "amount": "14797110",
+  "usd": 158.85121798208814,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x529f5b123d6782f0a09f59587bc87d86adc65652",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0x2ee5c05815c88f837864e7831b3adf9680fd3de3"
+  }
+ },
+ {
+  "symbol": "EQMU",
+  "token": "0x85854e22a602fff395240d0739d42e51f542018a",
+  "amount": "3020019",
+  "usd": 778.319252874942,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x85854e22a602fff395240d0739d42e51f542018a",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0xc5ca6d737d9598a7d5ac3f3d24819675f8503de3"
+  }
+ },
+ {
+  "symbol": "EQGOOG",
+  "token": "0x3adb8e7a4eda0a1581b59aa168aa5dbcb2880f51",
+  "amount": "8035618",
+  "usd": 292.515,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x3adb8e7a4eda0a1581b59aa168aa5dbcb2880f51",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0xa995db850294e9f8f1147aff59b4edcd47c93de3"
+  }
+ },
+ {
+  "symbol": "EQAAPL",
+  "token": "0x60f8bf68d4b85cb9079fe68742edad328d35f004",
+  "amount": "6819382",
+  "usd": 344.685,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x60f8bf68d4b85cb9079fe68742edad328d35f004",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0x50a5dfee4383d0d5a4dad45077f1f5f412c13de3"
+  }
+ },
+ {
+  "symbol": "EQMETA",
+  "token": "0x6a62e27ea23a933990e3b444cc23809314e9991b",
+  "amount": "3179239",
+  "usd": 739.3399999999999,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x6a62e27ea23a933990e3b444cc23809314e9991b",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0x82a2dbc9bd75358d2096f9a157bb7fa387b7fde3"
+  }
+ },
+ {
+  "symbol": "EQAMZN",
+  "token": "0xa98485140bc6d87c74b5fd59d11f086221cef0bc",
+  "amount": "8576105",
+  "usd": 274.08,
+  "decimals": 8,
+  "key": {
+   "currency0": "0xa98485140bc6d87c74b5fd59d11f086221cef0bc",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0x9c5dca6557005a06e099bd05fc6c705af627fde3"
+  }
+ },
+ {
+  "symbol": "EQMSFT",
+  "token": "0x05a297057bc92cea0259d87901a65284e2e32026",
+  "amount": "5063197",
+  "usd": 464.24,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x05a297057bc92cea0259d87901a65284e2e32026",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 8388608,
+   "tickSpacing": 50,
+   "hooks": "0x26cc42082572e71fa1747e7113ff463a751f3de3"
+  }
+ },
+ {
+  "symbol": "BLOB",
+  "token": "0x547a2a9c5af6e4372ead794e80eaf3f42dbbaaac",
+  "amount": "24346881827558379225088",
+  "usd": 0.0009654373881009318,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x547a2a9c5af6e4372ead794e80eaf3f42dbbaaac",
+   "currency1": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "DEEPFI",
+  "token": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
+  "amount": "7205634531983748258332672",
+  "usd": 3.262084677715239e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x11265018bf2d5a99fb71efae73ad670203c1df44",
+   "currency1": "0xdeebba359cfa371f181db9ac5d8ec1f4cafc922f",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "IKG",
+  "token": "0x1ba05bf6ce1b6aa12ea80f6849d88e1ae2189f36",
+  "amount": "9559215880907958104621056",
+  "usd": 2.4589244863635618e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x1ba05bf6ce1b6aa12ea80f6849d88e1ae2189f36",
+   "currency1": "0xe45a355d9e9cad2ad85f2d03e3ee3102a036acf0",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "IMG",
+  "token": "0x50406a751c7daf490b38e4ca118243c2e3b6fafc",
+  "amount": "202032695884234585276416",
+  "usd": 0.00011634448521871266,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+   "currency1": "0x50406a751c7daf490b38e4ca118243c2e3b6fafc",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "10",
+  "token": "0xccfaab28a3cdaef870f2cab4a3419e072b6b03ad",
+  "amount": "6854073701258055076806656",
+  "usd": 3.4294043257348727e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+   "currency1": "0xccfaab28a3cdaef870f2cab4a3419e072b6b03ad",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "GCASH",
+  "token": "0x138fea89bab23e461fc1e425b1b0a6d7e48d961f",
+  "amount": "6654102660367888571957248",
+  "usd": 3.5324657883622807e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+   "currency1": "0x138fea89bab23e461fc1e425b1b0a6d7e48d961f",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "DREAM",
+  "token": "0xa93d3dc71314b0a78cb0e45917236e85b23447c6",
+  "amount": "5163899714690583317446656",
+  "usd": 4.551868025850775e-06,
+  "decimals": 18,
+  "key": {
+   "currency0": "0x063f7cc5339f92a5fd7baf3d22233044fda1f327",
+   "currency1": "0xa93d3dc71314b0a78cb0e45917236e85b23447c6",
+   "fee": 8388608,
+   "tickSpacing": 200,
+   "hooks": "0x6b1216a40b65c83e9c9e18a562c446697b8cf8ec"
+  }
+ },
+ {
+  "symbol": "EQNVDA",
+  "token": "0x5ceff5c7316067b81b537a9ae011d6882f0a558a",
+  "amount": "16468429",
+  "usd": 142.73,
+  "decimals": 8,
+  "key": {
+   "currency0": "0x5ceff5c7316067b81b537a9ae011d6882f0a558a",
+   "currency1": "0xb47c4c8f73f009cc0c0d3f92b388d13e293f0b65",
+   "fee": 3000,
+   "tickSpacing": 60,
+   "hooks": "0x0000000000000000000000000000000000000000"
+  }
+ }
+]

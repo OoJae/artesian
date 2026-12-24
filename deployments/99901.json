@@ -1,0 +1,13 @@
+{
+  "chainId": 99901,
+  "artesian": "0xA127C4E7cdcFd6675d958e017209C37d914B2888",
+  "wellhead": "0xD0271aEe779b75bbE5841BBD72B717B4e180b7f1",
+  "deployer": "0xA363291aBad17C1731e992C879dC25e04D260A03",
+  "salt": "0xfe70e509d2137856e5a25d29f8a025b4b8a246d4e9c2acc53065669b4d8bae5a",
+  "fromBlock": 30818976,
+  "opened": {
+    "pools": 54,
+    "gas": 2219728,
+    "wei": "1109919492600000"
+  }
+}

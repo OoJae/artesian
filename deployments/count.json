@@ -1,0 +1,47 @@
+{
+  "at": "2026-12-24T21:23:27.573Z",
+  "block": 30821466,
+  "composites": 54,
+  "withNoPool": 28,
+  "deepBefore": [
+    "BEDROCK",
+    "ELON",
+    "MEGACAP",
+    "COMPUTE"
+  ],
+  "deepBeforeByMontra": 4,
+  "servedByMontrasZap": 47,
+  "others": 50,
+  "heldByOthersUsd": 705,
+  "trading": 50,
+  "notTrading": [
+    "AIB",
+    "AIB",
+    "DREAM",
+    "MAX"
+  ],
+  "tooThinForATenth": [
+    "QOQ"
+  ],
+  "deepHere": 38,
+  "notDeepHere": [
+    "CASH",
+    "DEEPFI",
+    "DEEPFI",
+    "DEEPFI",
+    "GLITCH",
+    "MM",
+    "MONMAX",
+    "MS",
+    "QOQ",
+    "THREE",
+    "TLB",
+    "X1000"
+  ],
+  "thereAndBack": {
+    "of": 0.1,
+    "median": 0.01,
+    "worst": 0.108,
+    "overSevenPercent": 8
+  }
+}

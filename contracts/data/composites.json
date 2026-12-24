@@ -1,0 +1,532 @@
+[
+ {
+  "address": "0x78688be7f30a2c57614ea3ac62ad48bcc8c69806",
+  "symbol": "BEDROCK",
+  "name": "Bedrock",
+  "usd": 10.395132254117637,
+  "heldUsd": 9338.304412727857,
+  "supply": "898334353469032808701",
+  "legs": 3,
+  "index": 1
+ },
+ {
+  "address": "0x6b248cc3b33f9ca98bfe64fa2f46e18379c0caa4",
+  "symbol": "ELON",
+  "name": "Elon",
+  "usd": 10.539099310707055,
+  "heldUsd": 8571.139257720264,
+  "supply": "813270565636717299469",
+  "legs": 2,
+  "index": 2
+ },
+ {
+  "address": "0xc76051ec06d24f434d8cca2929c90af32fee3a66",
+  "symbol": "MEGACAP",
+  "name": "Megacap",
+  "usd": 10.079371340285492,
+  "heldUsd": 7942.945290479123,
+  "supply": "788039751917121365870",
+  "legs": 3,
+  "index": 3
+ },
+ {
+  "address": "0x78dcc3cd151357faf207bdc126bef46ef5d01df1",
+  "symbol": "COMPUTE",
+  "name": "Compute",
+  "usd": 52.643057864076354,
+  "heldUsd": 7538.515488469974,
+  "supply": "143200562321708542033",
+  "legs": 4,
+  "index": 4
+ },
+ {
+  "address": "0x393880344f20cac1a6a90b9c2504e52fef45354a",
+  "symbol": "AGRES",
+  "name": "Agent Reserve",
+  "usd": 10.256820615349445,
+  "heldUsd": 233.00973838935892,
+  "supply": "22717540564242421239",
+  "legs": 5,
+  "index": 43
+ },
+ {
+  "address": "0x5d37c1a8ece18045eff2ac8ea1ad6d14a3ec812d",
+  "symbol": "AI",
+  "name": "Artificial Inu",
+  "usd": 50.34657806545249,
+  "heldUsd": 178.91173068811915,
+  "supply": "3553602599476115606",
+  "legs": 7,
+  "index": 18
+ },
+ {
+  "address": "0xbc1f4daabab87ceee6f9c96eefcd8134bdda9583",
+  "symbol": "AIB",
+  "name": "AI Boom",
+  "usd": 110.21954610106398,
+  "heldUsd": 98.06779705560324,
+  "supply": "889749600000000000",
+  "legs": 7,
+  "index": 5
+ },
+ {
+  "address": "0x4203311624bf4787d2a3057236dfb20ec91e5094",
+  "symbol": "AI",
+  "name": "Artificial Inu",
+  "usd": 54.569048671814635,
+  "heldUsd": 53.61363063681616,
+  "supply": "982491576117727905",
+  "legs": 8,
+  "index": 19
+ },
+ {
+  "address": "0x9671f16fdd4032480d3a5aeb3669aa9fa34707ee",
+  "symbol": "SACK",
+  "name": "Santas sack",
+  "usd": 11.295821891713272,
+  "heldUsd": 11.532960744447188,
+  "supply": "1020993501403194279",
+  "legs": 8,
+  "index": 44
+ },
+ {
+  "address": "0xc445bd967aa6a9223a72039fb4de8b45bd35b091",
+  "symbol": "Montq",
+  "name": "Montq",
+  "usd": 9.707186126716655,
+  "heldUsd": 9.707186126716655,
+  "supply": "1000000000000000000",
+  "legs": 3,
+  "index": 30
+ },
+ {
+  "address": "0x5049c1e596bb630662ce3934ef6482caba7dfee9",
+  "symbol": "4",
+  "name": "4 Friend",
+  "usd": 6.543820086831296,
+  "heldUsd": 6.543820086831296,
+  "supply": "1000000000000000000",
+  "legs": 5,
+  "index": 37
+ },
+ {
+  "address": "0x5a0c6bdeaed0b67082ebc2f23ea7592c5df7a2ab",
+  "symbol": "4",
+  "name": "4 Friend",
+  "usd": 6.543820086831296,
+  "heldUsd": 6.543820086831296,
+  "supply": "1000000000000000000",
+  "legs": 5,
+  "index": 36
+ },
+ {
+  "address": "0x73fa3768b3f70fc076e48ea1104756e824f7d9ac",
+  "symbol": "MONMAX",
+  "name": "Montra Maxxing",
+  "usd": 5.846488092582728,
+  "heldUsd": 6.189091161119351,
+  "supply": "1058599806090646801",
+  "legs": 7,
+  "index": 28
+ },
+ {
+  "address": "0xa3150a9f4e77326cc9d7b2dbf9af90b1325e31c1",
+  "symbol": "Runner",
+  "name": "Montra Runner",
+  "usd": 0.5549707831147669,
+  "heldUsd": 4.430078396206023,
+  "supply": "7982543461733715938",
+  "legs": 6,
+  "index": 31
+ },
+ {
+  "address": "0x3682cd0953f5447b0d130e647efff6159118985f",
+  "symbol": "HOPE",
+  "name": "Hope",
+  "usd": 4.337743703462921,
+  "heldUsd": 3.916473754556998,
+  "supply": "902882701767369654",
+  "legs": 3,
+  "index": 8
+ },
+ {
+  "address": "0x93bf7f1cc51b73317497c1d684b5f086bcb2ade2",
+  "symbol": "QOQ",
+  "name": "EARLY",
+  "usd": 0.6569309823341938,
+  "heldUsd": 3.6392217891474186,
+  "supply": "5539732311325323312",
+  "legs": 6,
+  "index": 32
+ },
+ {
+  "address": "0x18e2b2d884b85277d7e01098851ae8e5e18974cc",
+  "symbol": "AIB",
+  "name": "AI Boom",
+  "usd": 3.4601147676747037,
+  "heldUsd": 3.4601147676747037,
+  "supply": "1000000000000000000",
+  "legs": 2,
+  "index": 7
+ },
+ {
+  "address": "0xf1c4a3c314e752dfb5873766c25a04071a5ccd2f",
+  "symbol": "FOX",
+  "name": "FOX",
+  "usd": 1.2938005443183962,
+  "heldUsd": 2.0720454950707845,
+  "supply": "1601518490751899673",
+  "legs": 2,
+  "index": 39
+ },
+ {
+  "address": "0x5aa39d848e92c631aa00ee681abc7834136491ca",
+  "symbol": "POTLUCK",
+  "name": "Holiday Potluck",
+  "usd": 1.3169807881239168,
+  "heldUsd": 1.3169807881239168,
+  "supply": "1000000000000000000",
+  "legs": 4,
+  "index": 47
+ },
+ {
+  "address": "0xdc9ad519c7cf687df277bf64353d11061f0fa272",
+  "symbol": "hypelly",
+  "name": "hyper elysium",
+  "usd": 1.171996506108987,
+  "heldUsd": 1.171996506108987,
+  "supply": "1000000000000000000",
+  "legs": 1,
+  "index": 33
+ },
+ {
+  "address": "0xa8ea3626188b473cd4e95dfc053fde5f19c8532b",
+  "symbol": "$QNTM",
+  "name": "$QNTM",
+  "usd": 1.156423365574529,
+  "heldUsd": 1.156423365574529,
+  "supply": "1000000000000000000",
+  "legs": 1,
+  "index": 13
+ },
+ {
+  "address": "0x8488ebe10ab5f943064b03f1daa7ec9340f004cd",
+  "symbol": "ESTART",
+  "name": "Elysium Starter",
+  "usd": 1.0606431602950515,
+  "heldUsd": 1.0606431602950515,
+  "supply": "1000000000000000000",
+  "legs": 3,
+  "index": 45
+ },
+ {
+  "address": "0xd68a21dcba441627c317587321e9b5cbc760d373",
+  "symbol": "12DAYS",
+  "name": "Twelve Days",
+  "usd": 1.0014466810527483,
+  "heldUsd": 1.0014466810527483,
+  "supply": "1000000000000000000",
+  "legs": 3,
+  "index": 40
+ },
+ {
+  "address": "0x20c675523a7b4df966af0d34808b0878bbbf0752",
+  "symbol": "MS",
+  "name": "Montra stack",
+  "usd": 0.4554387830499031,
+  "heldUsd": 0.9613938359229253,
+  "supply": "2110917804331090413",
+  "legs": 4,
+  "index": 35
+ },
+ {
+  "address": "0x2382366419441f98ca82454aaf517c80586550ec",
+  "symbol": "HYPRATOP",
+  "name": "Hypra Top Montra",
+  "usd": 1.0318435907815036,
+  "heldUsd": 0.3166916790217259,
+  "supply": "306918298326462631",
+  "legs": 10,
+  "index": 38
+ },
+ {
+  "address": "0xa049b795a19bb28c856e8028711126f194501130",
+  "symbol": "X1000",
+  "name": "Hyper leverage (x1000)",
+  "usd": 263.04927795651355,
+  "heldUsd": 0.26304927795651356,
+  "supply": "1000000000000000",
+  "legs": 3,
+  "index": 34
+ },
+ {
+  "address": "0x5a4e29bffc1475b61cde0034181edbfde1983ddd",
+  "symbol": "MM",
+  "name": "Meme Mania",
+  "usd": 127.43848410979241,
+  "heldUsd": 0.12743848410979242,
+  "supply": "1000000000000000",
+  "legs": 4,
+  "index": 26
+ },
+ {
+  "address": "0xcf95ac56a43f225320991d9318f30c5248f4b2b5",
+  "symbol": "DWSR1",
+  "name": "Dowser 1",
+  "usd": 0.0691015,
+  "heldUsd": 0.0691015,
+  "supply": "1000000000000000000",
+  "legs": 1,
+  "index": 49
+ },
+ {
+  "address": "0xd8fe1bf40788344cd15846f31ebd4eacb598d240",
+  "symbol": "DFIW",
+  "name": "DeepFi wNVDAx",
+  "usd": 40.231977728378205,
+  "heldUsd": 0.04023197772837825,
+  "supply": "1000000000000001",
+  "legs": 2,
+  "index": 21
+ },
+ {
+  "address": "0x5d2d15c2f34f68ebcce0d3bd4a93b05ea8f09926",
+  "symbol": "HI",
+  "name": "Hyper Inu",
+  "usd": 15.16858892814398,
+  "heldUsd": 0.01516858892814398,
+  "supply": "1000000000000000",
+  "legs": 3,
+  "index": 24
+ },
+ {
+  "address": "0xe8a71aa939088796c4b3d1a5f0e413a64bb530db",
+  "symbol": "Mm",
+  "name": "Montra Market",
+  "usd": 12.194095433058527,
+  "heldUsd": 0.012194095433058527,
+  "supply": "1000000000000000",
+  "legs": 1,
+  "index": 16
+ },
+ {
+  "address": "0x7b5b1c749825c9ab6f071884b27411f1ea982784",
+  "symbol": "RICH",
+  "name": "RICH",
+  "usd": 10.62350302218961,
+  "heldUsd": 0.01062350302218961,
+  "supply": "1000000000000000",
+  "legs": 3,
+  "index": 10
+ },
+ {
+  "address": "0xad59e8479be67f13a478e91a819aab95405e8236",
+  "symbol": "AGRES",
+  "name": "Agent Reserve",
+  "usd": 10.255884515904114,
+  "heldUsd": 0.010255884515904114,
+  "supply": "1000000000000000",
+  "legs": 4,
+  "index": 42
+ },
+ {
+  "address": "0xbe1183a30106e89a2a8c941f6781727fd8182180",
+  "symbol": "CASH",
+  "name": "CASH IS KING",
+  "usd": 8.849084954780333,
+  "heldUsd": 0.008849084954780333,
+  "supply": "1000000000000000",
+  "legs": 5,
+  "index": 14
+ },
+ {
+  "address": "0xc01769327eb02b536e6f31702c1488126c7ad6da",
+  "symbol": "GLITCH",
+  "name": "GLITCH",
+  "usd": 8.528272086172981,
+  "heldUsd": 0.008528272086172982,
+  "supply": "1000000000000000",
+  "legs": 6,
+  "index": 15
+ },
+ {
+  "address": "0x85cd59d13d0735b258e09ccda6824175896431a5",
+  "symbol": "THREE",
+  "name": "THREE",
+  "usd": 8.061419805710782,
+  "heldUsd": 0.008061419805710783,
+  "supply": "1000000000000000",
+  "legs": 3,
+  "index": 9
+ },
+ {
+  "address": "0x85577b6662f2c84975e9f5f8b7c1bf8063cdce18",
+  "symbol": "TLB",
+  "name": "Top Launched Basket",
+  "usd": 7.930069641831686,
+  "heldUsd": 0.007930069641831718,
+  "supply": "1000000000000004",
+  "legs": 12,
+  "index": 12
+ },
+ {
+  "address": "0x096404fea55281c33f9ba244b1cacb8e8fdc4a91",
+  "symbol": "BROS",
+  "name": "BROTHERS",
+  "usd": 4.931703936037767,
+  "heldUsd": 0.004931703936037782,
+  "supply": "1000000000000003",
+  "legs": 5,
+  "index": 27
+ },
+ {
+  "address": "0xd359870d2dd1b6616ad34e7506e8c4e850cc3dde",
+  "symbol": "KAEL",
+  "name": "KAEL",
+  "usd": 4.2161097377195365,
+  "heldUsd": 0.0042161097377195365,
+  "supply": "1000000000000000",
+  "legs": 3,
+  "index": 29
+ },
+ {
+  "address": "0x12707ecca0bc32d81bc57a31235a46f10e4b3f2c",
+  "symbol": "Kael",
+  "name": "Kael",
+  "usd": 2.7028053336985263,
+  "heldUsd": 0.0027028053336985262,
+  "supply": "1000000000000000",
+  "legs": 5,
+  "index": 25
+ },
+ {
+  "address": "0xab23f9facb8a9474978a398a4b202bf479a459d1",
+  "symbol": "kiri1",
+  "name": "kiri",
+  "usd": 2.209174048716416,
+  "heldUsd": 0.0022091740487164163,
+  "supply": "1000000000000000",
+  "legs": 2,
+  "index": 17
+ },
+ {
+  "address": "0xc982b03dcd8998c360ba469e76469efe36d8060b",
+  "symbol": "DREAM",
+  "name": "DREAM INDEX",
+  "usd": 1.127873406575591,
+  "heldUsd": 0.001127873406575591,
+  "supply": "1000000000000000",
+  "legs": 4,
+  "index": 41
+ },
+ {
+  "address": "0x59d2f6d61cefa3862dc1480fb90e02e63787a5c4",
+  "symbol": "MONKIE",
+  "name": "Montra Kinetiq",
+  "usd": 1.0567276848450464,
+  "heldUsd": 0.0010567276848450465,
+  "supply": "1000000000000000",
+  "legs": 2,
+  "index": 6
+ },
+ {
+  "address": "0x7f926214ce6a749e8aa7e47e80f1ebe3f7b3a39d",
+  "symbol": "DEEPFI",
+  "name": "DeepFi",
+  "usd": 0.32605747482355096,
+  "heldUsd": 0.00032605747482355096,
+  "supply": "1000000000000000",
+  "legs": 1,
+  "index": 20
+ },
+ {
+  "address": "0x1283cebe14c67ba6e9faf485cd0d7c951e4b609c",
+  "symbol": "DEEPFI",
+  "name": "DeepFi",
+  "usd": 0.32573141930447386,
+  "heldUsd": 0.00032573141930447423,
+  "supply": "1000000000000001",
+  "legs": 2,
+  "index": 22
+ },
+ {
+  "address": "0x5b6f036e741e2fb43608b2e83c4102ccfb0e50c1",
+  "symbol": "DEEPFI",
+  "name": "DeepFi",
+  "usd": 0.32540568995271035,
+  "heldUsd": 0.00032540568995271136,
+  "supply": "1000000000000003",
+  "legs": 2,
+  "index": 23
+ },
+ {
+  "address": "0x5ab022d3bdd2b6a3f289fd7cb08c272c66b8b85a",
+  "symbol": "DWSR2",
+  "name": "Dowser 2",
+  "usd": 2.2406833655619128e-05,
+  "heldUsd": 2.2406833655619128e-05,
+  "supply": "1000000000000000000",
+  "legs": 2,
+  "index": 50
+ },
+ {
+  "address": "0x178a167a272bec85e976f7e05707d7e7762b7f5a",
+  "symbol": "DWSR3",
+  "name": "Dowser 3",
+  "usd": 2.0574092231640734e-05,
+  "heldUsd": 2.0574092231640734e-05,
+  "supply": "1000000000000000000",
+  "legs": 1,
+  "index": 51
+ },
+ {
+  "address": "0xec206b70f5fb33b74d2565ad1433cf94d6fb2de2",
+  "symbol": "CANARY",
+  "name": "Potluck canary",
+  "usd": 6.91015e-11,
+  "heldUsd": 6.91015e-11,
+  "supply": "1000000000000000000",
+  "legs": 1,
+  "index": 46
+ },
+ {
+  "address": "0x512323f073e68f27888d1edb05337be8a63b2e07",
+  "symbol": "DWSR5",
+  "name": "Dowser",
+  "usd": 0.0007906373305819605,
+  "heldUsd": 79.06452369552699,
+  "supply": "100001000000000448937491",
+  "legs": 5,
+  "index": 53
+ },
+ {
+  "address": "0xdfbb9b6bf53803789697edbad129690d0a9fcf5b",
+  "symbol": "TUCK",
+  "name": "Tuck reward",
+  "usd": 1.103651961265579,
+  "heldUsd": 0.001103651961265579,
+  "supply": "1000000000000000",
+  "legs": 2,
+  "index": 48
+ },
+ {
+  "address": "0x160505edfe52ca956190ab853b85a1bb8f96dda3",
+  "symbol": "DWSR4",
+  "name": "Dowser",
+  "usd": 0.0008049379066005252,
+  "heldUsd": 0.0008049379066005252,
+  "supply": "1000000000000000000",
+  "legs": 2,
+  "index": 52
+ },
+ {
+  "address": "0xef2d733d6880862824dcf58de071cd6451458a72",
+  "symbol": "MAX",
+  "name": "2154",
+  "usd": null,
+  "heldUsd": null,
+  "supply": "1000000000000000",
+  "legs": 5,
+  "index": 11
+ }
+]

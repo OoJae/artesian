@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Artesian: buy a Montra composite from an empty pool</title>
+    <meta name="description" content="Montra composites trade for HYPE on Uniswap v4, in pools that hold no liquidity. A buy goes down to the tokens inside, buys each where it trades, and mints the share." />
+    <meta name="color-scheme" content="only light" />
+    <meta name="theme-color" content="#f8faf9" />
+    <link rel="icon" href="/well.svg" type="image/svg+xml" />
+    <link rel="preload" href="/node_modules/@fontsource-variable/archivo/files/archivo-latin-standard-normal.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="/node_modules/@fontsource/libre-caslon-text/files/libre-caslon-text-latin-400-italic.woff2" as="font" type="font/woff2" crossorigin />
+    <meta property="og:title" content="This pool is empty. Buy from it." />
+    <meta property="og:description" content="Montra composites trade for HYPE on Uniswap v4, in pools that hold no liquidity." />
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="Artesian" />
+    <meta property="og:image" content="/og.png" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta property="og:image:alt" content="A cross-section of the composite AI: seven stocks as layers of rock, a well through them, and an empty basin on top." />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script>
+      // /w/0x… is the address to share, with a picture of its own. The app itself goes by #/w/0x…
+      const shared = /^\/w\/(0x[0-9a-f]{40})\/?$/i.exec(location.pathname)
+      if (shared) history.replaceState(null, '', '/#/w/' + shared[1].toLowerCase())
+    </script>
+  </head>
+  <body>
+    <div id="root"></div>
+    <noscript>Artesian reads its prices from the chain in your browser, so it needs JavaScript.</noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

@@ -1,0 +1,15 @@
+.secrets/
+.env
+.env.*
+!.env.example
+node_modules/
+out/
+cache/
+broadcast/**/dry-run/
+.vercel/
+.DS_Store
+dist/
+*.tsbuildinfo
+.env.local
+deployments/local.json
+deployments/proofs.local.json

@@ -1,0 +1,27 @@
+{
+  "buy": {
+    "what": "Bought SACK with HYPE through Uniswap’s own router. Its pool holds nothing.",
+    "tx": "0xb2e76c5f8a00705b744ecbbcab57ac3c61ab36f046213de941c07a41e8d01818",
+    "at": 1798147332
+  },
+  "sell": {
+    "what": "Sold a third of it back through the same router, into the same empty pool.",
+    "tx": "0xa9b5355632ddcfde76b9805fce5a2df95f69fef9f668add42832fc32bdc1916f",
+    "at": 1798147343
+  },
+  "launch": {
+    "what": "Turned HYPE into ELON and ELON into a launch priced in it, in one swap with two pools.",
+    "tx": "0xb60fa881fb1991296988e1df41864344a7dd50231041a116cd7244f8bea1fe24",
+    "at": 1798147348
+  },
+  "zap": {
+    "what": "Montra’s own zap, unchanged, bought a composite that holds composites, buying those in Artesian pools.",
+    "tx": "0xe035cac528e52cc066de6fc3dfa529da5605274ff930d91774212f5d9f91ff44",
+    "at": 1798147354
+  },
+  "make": {
+    "what": "Made a new composite out of HYPE alone: bought and minted four of Montra’s baskets, put them in a fifth, and opened its pool.",
+    "tx": "0x34ef914f984e070637cece1901e4e5268437d1aa3fc6959aace6b5d502d406e7",
+    "at": 1798147361
+  }
+}

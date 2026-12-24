@@ -1,0 +1,11 @@
+{
+  "chainId": 99901,
+  "rpc": [
+    "https://rpc.elysium.kinetiq.xyz",
+    "https://rpc.montramarkets.xyz"
+  ],
+  "explorer": "https://elysium.kinetiq.xyz",
+  "artesian": "0xA127C4E7cdcFd6675d958e017209C37d914B2888",
+  "wellhead": "0xD0271aEe779b75bbE5841BBD72B717B4e180b7f1",
+  "fromBlock": 30818976
+}
