@@ -32,6 +32,7 @@ export const wallet: Artesian['wallet'] = {
   account: null,
   chainId: null,
   available: () => found,
+  expected: () => remembered() !== null,
   connect,
   disconnect,
   subscribe(fn) {

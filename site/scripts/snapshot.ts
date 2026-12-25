@@ -5,10 +5,14 @@
  *   bun scripts/snapshot.ts                              ask Montra's API now (one request per composite, two at a time)
  *   bun scripts/snapshot.ts all.json assets.json         use saved answers: { address: composite } and { assets: [...] }
  *
- * Which pool a token trades in comes from contracts/data/book.json. On the page the chain has the last word on that.
+ * Which pool a token trades in comes from the hook, once it is deployed, and until then from contracts/data/book.json. On
+ * the page the chain has the last word on that.
  */
 import { readFileSync, writeFileSync } from 'node:fs'
 import { join } from 'node:path'
+import { createPublicClient, http, zeroAddress } from 'viem'
+import { artesianAbi } from '../src/lib/abi'
+import deployment from '../src/lib/deployment.json'
 import type { Address } from '../src/lib/types'
 import type { KnownComposite, KnownToken, PoolKey, Snapshot } from '../src/lib/known'
 
@@ -80,6 +84,8 @@ for (const c of composites.sort((a, b) => a.index - b.index)) {
     creator: lower(c.creator),
     createdAt: c.createdAt ?? null,
     byMontra: c.byMontra,
+    house: c.house ?? false,
+    stranded: (c.stranded ?? []).map(lower),
     imageUrl: c.imageUrl ?? null,
     supply: c.supply,
     holders: c.holders ?? null,
@@ -95,6 +101,23 @@ for (const c of composites.sort((a, b) => a.index - b.index)) {
   out.composites[lower(c.address)] = known
   out.at = Math.max(out.at, c.value?.at ?? 0)
   out.block = Math.max(out.block, c.asOfBlock ?? 0)
+}
+
+// The hook's own list, which anyone may have added to since.
+if (deployment.artesian) {
+  const chain = createPublicClient({ transport: http(process.env.RPC_URL ?? deployment.rpc[0], { timeout: 60_000, retryCount: 5 }) })
+  const known = Object.keys(out.tokens) as Address[]
+  const answers = await chain.multicall({
+    allowFailure: false,
+    batchSize: 0,
+    multicallAddress: '0xca11bde05977b3631167028862be2a173976ca11',
+    contracts: known.map(token => ({ address: deployment.artesian as Address, abi: artesianAbi, functionName: 'poolOf', args: [token] }) as const),
+  })
+  known.forEach((token, i) => {
+    const { currency0, currency1, fee, tickSpacing, hooks } = answers[i] as unknown as PoolKey
+    out.tokens[token]!.pool = currency1 === zeroAddress ? null : { currency0: lower(currency0), currency1: lower(currency1), fee, tickSpacing, hooks: lower(hooks) }
+  })
+  console.log(`${Object.values(out.tokens).filter(t => t.pool).length} tokens have a pool on the hook's list`)
 }
 
 const file = join(here, '../src/lib/snapshot.json')

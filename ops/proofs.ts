@@ -1,6 +1,6 @@
 /**
  * A few small trades that show on the real chain what the README claims. All of them are our own, and the site says so.
- * None is there and straight back: Montra's rules discount round trips, and so should you.
+ * One sells back a third of what another bought, to show the sale.
  *
  *   bun proofs.ts --dry-run          say what each would do and cost, and send nothing
  *   bun proofs.ts                    do whatever has not been done yet
@@ -148,7 +148,7 @@ const proofs: Record<string, { what: string; run: () => Promise<TransactionRecei
     },
   },
   zap: {
-    what: 'Montra’s own zap, unchanged, bought a composite that holds composites, buying those in Artesian pools.',
+    what: 'Montra’s own zap, unchanged, bought a composite that holds another, buying that one in its Artesian pool.',
     run: async () => {
       const outer = at('TUCK')
       const [assets, shares] = await Promise.all([

@@ -101,6 +101,7 @@ export function Section(props: Props) {
   const W = size.w
   const H = size.h
   const narrow = W < 560
+  const headed = !!head
   const brief = small || W < 1160
   // Two long numbers need a wide label. On smaller sheets the list under the drawing has them.
   const gift = W > 1200 ? kept : null
@@ -109,7 +110,7 @@ export function Section(props: Props) {
     if (!W || !H) return null
     const k = plan(W, inset, small)
     const xs = Math.round(k.pad + k.label + k.gap + k.shaft / 2)
-    const ground = (head ? skySize.h + (narrow ? 40 : 42) : small ? 44 : 60) + 0
+    const ground = headed ? skySize.h + (narrow ? 40 : 42) : small ? 44 : 60
     const floor = ground + k.depth
     const y0 = floor + (small ? 18 : 24)
     const base = H - (small ? 14 : 34)
@@ -148,7 +149,7 @@ export function Section(props: Props) {
     const tags = labels.map((y, i) => t[i]! < 15 || Math.abs(y - mids[i]!(labelMid)) > Math.max(1.5, t[i]! / 2 - 8))
     const bottom = cuts.at(-2)!(xs) + Math.max(10, t.at(-1)! / 2 + Math.min(20, t.at(-1)! / 3))
     return { k, xs, ground, floor, y0, base, land, surface, t, perUnit, raised, cuts, mids, labels, costs, tags, costX, bottom, mouth: floor - 17 }
-  }, [W, H, skySize.h, layers, seed, inset, small, narrow, head])
+  }, [W, H, skySize.h, layers, seed, inset, small, narrow, headed])
 
   const total = water ? water.costs.reduce((a, b) => a + b, 0) : 0
   const full = g ? g.k.shaft - 5 : 0
@@ -183,7 +184,7 @@ export function Section(props: Props) {
           {layers && <Leaders g={g} layers={layers} hasCosts={!!water} />}
           <Scale g={g} W={W} small={small} priced={priced} show={!!layers} />
           <g className="js-label basin-label">
-            <text x={g.xs - g.k.shaft / 2 - 22} y={g.floor - (narrow ? 20 : brief ? 28 : 31)} textAnchor="end" className="basin-name">
+            <text x={g.xs - g.k.shaft / 2 - (W < 330 ? 12 : 22)} y={g.floor - (narrow ? 20 : brief ? 28 : 31)} textAnchor="end" className="basin-name">
               {brief ? 'Liquidity' : 'Liquidity in this pool'}
             </text>
             {!narrow && (
@@ -195,8 +196,8 @@ export function Section(props: Props) {
               {liquidity === null ? '' : whole(liquidity)}
             </text>
           </g>
-          <text className="js-out out" x={g.xs} y={g.ground - 12} textAnchor="middle" opacity="0" />
-          <Runner g={g} run={run} box={box} />
+          <text className="js-out out" x={narrow ? W - 14 : g.xs} y={g.ground - 12} textAnchor={narrow ? 'end' : 'middle'} opacity="0" />
+          <Runner g={g} run={run} box={box} room={narrow ? W - 28 : 2 * Math.min(g.xs, W - inset - g.xs) - 28} />
         </svg>
       )}
       {head && (
@@ -210,7 +211,7 @@ export function Section(props: Props) {
       {g && layers && (
         <>
           <p className="caption" style={{ left: g.k.pad, width: g.k.label, top: Math.min(g.cuts[0]!(g.k.pad), g.cuts[0]!(g.k.pad + 240)) - 21 }}>
-            {narrow ? (priced ? 'One share, by value' : 'One share') : small ? 'One share will hold'
+            {narrow ? `One ${symbol.length > 5 ? 'share' : symbol || 'share'}${priced ? ', by value' : ''}` : small ? 'One share will hold'
               : gift ? <>One share of {symbol} held before your trade, <em>and holds now</em></> : `One share of ${symbol} holds`}{priced && !brief && !gift && ', and its part of the value'}
           </p>
           <ol className="units" aria-label="Tokens inside, from the top layer down">
@@ -514,13 +515,15 @@ function Scale({ g, W, small, priced, show }: { g: Ground; W: number; small: boo
   )
 }
 
-/** The one thing that moves: water in the shaft, when a trade goes through. */
-function Runner({ g, run, box }: { g: Ground; run: Run; box: RefObject<HTMLDivElement | null> }) {
+/** The one thing that moves: water in the shaft, when a trade goes through. What came of it has `room` pixels to be written in. */
+function Runner({ g, run, box, room }: { g: Ground; run: Run; box: RefObject<HTMLDivElement | null>; room: number }) {
   const level = useRef(0)
   const { phase, side, gave, got } = run
   // The list of composites is read again right after a trade. That moves the rock a little, and must not start this over.
   const now = useRef(g)
   now.current = g
+  const space = useRef(room)
+  space.current = room
   const again = useRef(() => {})
   useEffect(() => again.current(), [g])
   useEffect(() => {
@@ -528,7 +531,7 @@ function Runner({ g, run, box }: { g: Ground; run: Run; box: RefObject<HTMLDivEl
     if (!root) return
     const front = root.querySelector('.js-front')!
     const pond = root.querySelector('.js-pond')!
-    const out = root.querySelector('.js-out')!
+    const out = root.querySelector<SVGTextElement>('.js-out')!
     const label = root.querySelector('.js-label')!
     /** Water fills the shaft from `lo` to `hi`, 0 at the bottom and 1 at the mouth. */
     const shaft = (lo: number, hi: number) => {
@@ -539,9 +542,13 @@ function Runner({ g, run, box }: { g: Ground; run: Run; box: RefObject<HTMLDivEl
     }
     const basin = (v: number) => pond.setAttribute('y', String(now.current.floor + 4 - v * now.current.k.depth))
     const text = (words: string, seen: number, rise: number) => {
-      if (out.textContent !== words) out.textContent = words
+      if (out.textContent !== words) {
+        out.textContent = words
+        // About six tenths of its height is the width of a letter.
+        out.style.fontSize = `${Math.min(34, space.current / (0.6 * Math.max(1, words.length))).toFixed(1)}px`
+      }
       out.setAttribute('opacity', seen.toFixed(3))
-      out.setAttribute('y', String(now.current.ground - 3 + (1 - rise) * (now.current.k.depth * 0.55)))
+      out.setAttribute('y', String(now.current.ground + 9 + (1 - rise) * (now.current.k.depth * 0.55)))
     }
     const name = (v: number) => label.setAttribute('opacity', v.toFixed(3))
     const rest = () => {

@@ -15,7 +15,7 @@
     "at": 1798147348
   },
   "zap": {
-    "what": "Montra’s own zap, unchanged, bought a composite that holds composites, buying those in Artesian pools.",
+    "what": "Montra’s own zap, unchanged, bought a composite that holds another, buying that one in its Artesian pool.",
     "tx": "0xe035cac528e52cc066de6fc3dfa529da5605274ff930d91774212f5d9f91ff44",
     "at": 1798147354
   },

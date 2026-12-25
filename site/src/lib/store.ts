@@ -17,8 +17,11 @@ const NO_POOL_ID = `0x${'0'.repeat(64)}` as Hex
 export const tokens = new Map(Object.entries(snapshot.tokens) as [Address, KnownToken][])
 export const composites = new Map(Object.entries(snapshot.composites) as [Address, KnownComposite][])
 
+/** What Montra says one share is worth, in US dollars. */
+const said = new Map<Address, number>()
+
 /** What only the chain can say. Null until it has answered once. */
-let onChain: { open: Set<Address>; book: Map<Address, PoolKey> } | null = null
+let onChain: { open: Set<Address>; book: Map<Address, PoolKey>; asked: Set<Address> } | null = null
 
 // ------------------------------------------------------------------ reading what is known
 
@@ -49,6 +52,19 @@ export function routeTo(token: Address): { from: Address; hops: Hop[] } | null {
     hops.unshift({ ...key, pricedIn: nameOf(at) })
   }
   return null
+}
+
+/** Whether the chain has been asked about every token on the way to this one. Until then nobody can say it has no pool. */
+function asked(token: Address): boolean {
+  if (!ARTESIAN) return true
+  let at = token
+  for (let i = 0; i < 5 && at !== NATIVE && at !== WHYPE && !isComposite(at); i++) {
+    if (!onChain?.asked.has(at)) return false
+    const key = poolOf(at)
+    if (!key) break
+    at = otherSide(key, at)
+  }
+  return true
 }
 
 /** The ways down to tokens nobody can buy: [EQNVDA], or [ELON, EQNVDA] when it is inside a basket inside. */
@@ -108,6 +124,8 @@ function build(): Composite[] {
       creator: c.creator,
       createdAt: c.createdAt,
       byMontra: c.byMontra,
+      house: c.house ?? false,
+      stranded: c.stranded ?? [],
       imageUrl: c.imageUrl,
       legs,
       supply: BigInt(c.supply),
@@ -115,8 +133,11 @@ function build(): Composite[] {
       valueHype: valueUsd === null || !hype ? null : valueUsd / hype,
       valueUsd,
       heldUsd: valueUsd === null ? null : (valueUsd * Number(c.supply)) / 1e18,
+      montraUsd: said.get(address) ?? null,
       ownDepthHype: c.ownDepthHype,
-      tradable: why ? { ok: false, why, stuck: [...new Set(ends.map(path => path.at(-1)!))] } : { ok: true },
+      tradable: why
+        ? { ok: false, why, stuck: [...new Set(ends.map(path => path.at(-1)!))], sure: ends.some(path => asked(path.at(-1)!)) }
+        : { ok: true },
       poolId: ARTESIAN ? poolIdOf(artesianKey(address)) : NO_POOL_ID,
       isOpen: onChain && onChain.open.has(address),
     }
@@ -174,6 +195,13 @@ export function refresh(): Promise<void> {
   return running
 }
 
+/** Asks again, and says whether the list now has every composite that the factory has counted. False as well when nobody answered. */
+export async function hasAll(): Promise<boolean> {
+  const since = Date.now() - 2500
+  await refresh()
+  return countedAt > since && !missing()
+}
+
 async function refreshNow() {
   const seen = () => composites.size + tokens.size
   const before = seen()
@@ -186,6 +214,8 @@ async function refreshNow() {
 }
 
 let made = 0
+/** When the factory last said how many there are. */
+let countedAt = 0
 let chainAnswered = false
 const missing = () => made > composites.size
 
@@ -207,11 +237,13 @@ export async function readChain() {
     reads.push(...known.map(token => ({ address: ARTESIAN!, abi: artesianAbi, functionName: 'poolOf', args: [token] })))
   }
   const answers = await readAll<unknown>(reads)
+  // The count always comes. Without it the whole call failed, which says nothing about any pool: keep what is known.
+  if (answers[0] === null) throw new Error('The chain did not answer.')
   const take = <T>(n: number) => answers.splice(0, n) as (T | null)[]
   const [count] = take<bigint>(1)
   const holds = take<bigint[]>(2 * all.length).filter((_, i) => i % 2 === 1)
   const supplies = take<bigint>(all.length)
-  if (count) made = Number(count)
+  if (count) [made, countedAt] = [Number(count), Date.now()]
   all.forEach((address, i) => {
     const c = composites.get(address)!
     const inside = Object.keys(c.holds)
@@ -224,7 +256,7 @@ export async function readChain() {
   if (!ARTESIAN) return
   const slots = take<[bigint]>(all.length)
   const keys = take<PoolKey>(known.length)
-  onChain = { open: new Set(all.filter((_, i) => slots[i]?.[0])), book: new Map() }
+  onChain = { open: new Set(all.filter((_, i) => slots[i]?.[0])), book: new Map(), asked: new Set(known.filter((_, i) => keys[i])) }
   known.forEach((token, i) => {
     const key = keys[i]
     if (!key || key.currency1 === NATIVE) return
@@ -287,9 +319,12 @@ async function eachOf<T>(items: T[], work: (item: T) => Promise<void>) {
 function takeCard(card: Card) {
   const c = composites.get(card.address)
   if (!c) return
+  if (card.value?.usd) said.set(card.address, card.value.usd)
   c.holders = card.holders
   c.imageUrl = card.imageUrl
   c.byMontra = card.byMontra
+  c.house = card.house ?? false
+  c.stranded = (card.stranded ?? []).map(a => a.toLowerCase() as Address)
   c.createdAt = card.createdAt
   c.creator = card.creator
   c.ownDepthHype = card.pool ? Number(card.pool.depthHype) / 1e18 : null
@@ -307,6 +342,8 @@ function takePage(page: Page) {
       creator: page.creator,
       createdAt: page.createdAt,
       byMontra: page.byMontra,
+      house: false,
+      stranded: [],
       imageUrl: page.imageUrl,
       supply: page.supply,
       holders: page.holders,
@@ -356,6 +393,8 @@ export async function takeCreations(logs: Log[]) {
       creator: log.args.creator.toLowerCase() as Address,
       createdAt: log.blockTimestamp ? Number(log.blockTimestamp) * 1000 : null,
       byMontra: false,
+      house: false,
+      stranded: [],
       imageUrl: null,
       supply: String(ONE),
       holders: null,

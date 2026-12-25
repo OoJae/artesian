@@ -101,7 +101,7 @@ async function toTrades(logs: Traded[]): Promise<Trade[]> {
 /** Who signed each transaction. The event only names the router that passed the trade on. */
 async function signersOf(logs: Traded[]): Promise<Map<string, Address>> {
   const signers = new Map<string, Address>()
-  const hashes = [...new Set(logs.map(l => l.transactionHash))].slice(0, 40)
+  const hashes = [...new Set(logs.map(l => l.transactionHash))].slice(0, 100)
   await Promise.allSettled(hashes.map(async hash => signers.set(hash, (await batched.getTransaction({ hash })).from.toLowerCase() as Address)))
   return signers
 }

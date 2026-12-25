@@ -30,6 +30,9 @@ export interface KnownComposite {
   creator: Address
   createdAt: number | null
   byMontra: boolean
+  /** Montra's two marks for what a buyer should be told: a name like its own, and holder rewards that are lost for good. */
+  house: boolean
+  stranded: Address[]
   imageUrl: string | null
   supply: string
   holders: number | null

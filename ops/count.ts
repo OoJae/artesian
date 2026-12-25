@@ -63,7 +63,6 @@ const count = {
   withNoPool: composites.filter(c => !c.pool).length,
   deepBefore: before.map(c => c.symbol),
   deepBeforeByMontra: before.filter(c => c.byMontra).length,
-  servedByMontrasZap: composites.filter(c => !c.inKindOnly).length,
   others: others.length,
   heldByOthersUsd: Math.round(others.reduce((n, c) => n + (c.heldUsd ?? 0), 0)),
   trading: found.filter(x => x.trades).length,

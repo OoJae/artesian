@@ -82,6 +82,17 @@ export function useSeen<T extends Element>(): [RefObject<T | null>, boolean] {
   return [ref, seen]
 }
 
+/** Whether something has been so for longer than `ms`. */
+export function useLate(on: boolean, ms: number): boolean {
+  const [late, set] = useState(false)
+  useEffect(() => {
+    if (!on) return set(false)
+    const id = setTimeout(() => set(true), ms)
+    return () => clearTimeout(id)
+  }, [on, ms])
+  return on && late
+}
+
 /** The value, once it has stopped changing for `ms`. */
 export function useSettled<T>(value: T, ms: number): T {
   const [v, set] = useState(value)

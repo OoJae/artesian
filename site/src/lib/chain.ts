@@ -1,6 +1,7 @@
 /** Small helpers for reading Elysium. */
 import { encodeAbiParameters, keccak256, parseAbi, parseAbiParameters, type Abi, type ContractFunctionParameters } from 'viem'
 import { artesianAbi, compositeAbi, errorsAbi, quoterAbi, stateViewAbi } from './abi'
+import { unheard } from './causes'
 import { ARTESIAN, NATIVE, ONE, QUOTE_GAS, QUOTER, STATE_VIEW, chain } from './config'
 import type { PoolKey } from './known'
 import type { Address, Hex } from './types'
@@ -23,6 +24,15 @@ const BLOCK: Read = {
 }
 
 /**
+ * When a node refuses the whole call, viem gives that as the answer to every question in it. That says nothing about any pool or
+ * anybody's wallet, so it is an error here, and never "too thin" or "you have 0".
+ */
+function heard<T extends { status: string; error?: unknown }>(answers: T[]): T[] {
+  if (answers.length && answers.every(a => a.status === 'failure' && unheard(a.error))) throw answers[0]!.error
+  return answers
+}
+
+/**
  * Asks several things in one eth_call, through Multicall3, and says which block it was all true in. Each stands or
  * falls alone. The public node counts calls rather than work and refuses a burst of them, even inside one request, so
  * whatever is wanted at the same moment is asked for in the same call. Functions that are not views are run and undone.
@@ -30,7 +40,7 @@ const BLOCK: Read = {
 export async function askAll<K extends string>(wanted: Record<K, Read | null>, at?: bigint): Promise<{ got: Record<K, Answer>; block: bigint }> {
   const names = (Object.keys(wanted) as K[]).filter(name => wanted[name])
   const contracts = [...names.map(name => wanted[name]!), BLOCK].map(read => ({ ...read, abi: [...read.abi, ...errorsAbi] }))
-  const answers = await chain.multicall({ contracts: contracts as ContractFunctionParameters[], batchSize: 0, blockNumber: at })
+  const answers = heard(await chain.multicall({ contracts: contracts as ContractFunctionParameters[], batchSize: 0, blockNumber: at }))
   const got = {} as Record<K, Answer>
   for (const name of Object.keys(wanted) as K[]) got[name] = { ok: false, error: null }
   names.forEach((name, i) => {
@@ -44,7 +54,7 @@ export async function askAll<K extends string>(wanted: Record<K, Read | null>, a
 /** Many reads of the same kind in one call. One that fails comes back as null. */
 export async function readAll<T>(reads: Read[], at?: bigint): Promise<(T | null)[]> {
   if (reads.length === 0) return []
-  const answers = await chain.multicall({ contracts: reads as ContractFunctionParameters[], batchSize: 0, blockNumber: at })
+  const answers = heard(await chain.multicall({ contracts: reads as ContractFunctionParameters[], batchSize: 0, blockNumber: at }))
   return answers.map(a => (a.status === 'success' ? (a.result as T) : null))
 }
 

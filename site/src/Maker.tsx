@@ -1,11 +1,14 @@
 import { useEffect, useId, useMemo, useRef, useState, type CSSProperties } from 'react'
-import { amount, field, num, parse, toNumber } from './format'
+import { amount, field, num, parse, toNumber, whole } from './format'
 import { familyOf, strata, type Family, type Layer } from './geology'
 import { useSettled } from './hooks'
 import { Section, type Water } from './Section'
 import { Swatch } from './Swatch'
 import { why, type Purse } from './state'
-import type { Address, Artesian, Composite, Draft, Ingredient, TxStage } from './lib/types'
+import { Stop } from './TradePanel'
+import { recipeLink, recipePath, toTheTrade, type Recipe } from './links'
+import { listed } from './names'
+import type { Address, Artesian, Composite, Draft, Ingredient, MakingRehearsal, TxStage } from './lib/types'
 
 interface Part {
   token: Address
@@ -15,7 +18,7 @@ interface Part {
 
 type Preview = Awaited<ReturnType<Artesian['previewDraft']>>
 
-const START: [string, number][] = [['WHYPE', 45], ['wNVDAx', 30], ['EQMU', 25]]
+const START: [string, number][] = [['WHYPE', 45], ['wNVDAx', 30], ['MONTRA', 25]]
 const GROUPS: [string, Family[]][] = [
   ['HYPE and dollars', ['HYPE', 'dollars']],
   ['Stocks', ['stock']],
@@ -56,14 +59,17 @@ function level(parts: Part[], fixed: (p: Part) => boolean = () => false): Part[]
   return out
 }
 
-export function Maker({ api, live, list, purse, connected, rightChain, onConnect, onMade }: {
+export function Maker({ api, like, live, list, purse, connected, rightChain, onConnect, onMade }: {
   api: Artesian
+  /** A recipe to start from. */
+  like: Recipe | null
   live: boolean
   list: Composite[] | null
   purse: Purse | null
   connected: boolean
   rightChain: boolean
-  onConnect(): void
+  /** Asks for a wallet. `path` opens this page with the same recipe in a wallet's own browser. */
+  onConnect(path: string): Promise<void>
   onMade(): void
 }) {
   const id = useId()
@@ -71,11 +77,13 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
   const [parts, setParts] = useState<Part[]>([])
   const [name, setName] = useState('')
   const [symbol, setSymbol] = useState('')
-  const [text, setText] = useState('1')
+  const [text, setText] = useState('0.1')
   const [preview, setPreview] = useState<{ of: string; it: Preview } | null>(null)
   const [tx, setTx] = useState<TxStage>({ stage: 'idle' })
   const [made, setMade] = useState<Address | null>(null)
   const [every, setEvery] = useState(false)
+  /** The same basket, made and sold on the chain as it is now, and then forgotten. */
+  const [trial, setTrial] = useState<{ of: string; it: MakingRehearsal | string | null } | null>(null)
   /** The tokens whose share somebody has set, the oldest first. */
   const [set, setSet] = useState<Address[]>([])
   /** What is in a percent field while somebody types there. It can be empty for a moment. */
@@ -93,6 +101,23 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
     }, () => live && setTray((t) => t ?? []))
     return () => { live = false }
   }, [api, list])
+
+  // Somebody wants one like another, or came with a recipe in the address.
+  const [missing, setMissing] = useState(0)
+  const [cut, setCut] = useState(false)
+  const [copied, setCopied] = useState(false)
+  const filled = !!tray?.length
+  useEffect(() => {
+    if (!like || !tray?.length) return
+    const here = like.filter(([token]) => tray.some((t) => t.token === token))
+    begun.current = true
+    setMissing(like.length - here.length)
+    // A link from here always adds up. One that does not has lost its end.
+    setCut(Math.abs(like.reduce((a, [, pct]) => a + pct, 0) - 100) > 1)
+    setSet([])
+    setTx((t) => (t.stage === 'signing' || t.stage === 'pending' ? t : { stage: 'idle' }))
+    if (here.length) setParts(level(scale(here.map(([token, pct]) => ({ token, pct })))))
+  }, [like, filled])
 
   const hype = parse(text) ?? 0n
   const draft = useMemo<Draft>(
@@ -140,6 +165,9 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
       return level([...p.map((x) => ({ ...x, pct: x.pct * (1 - mine / 100) })), { token: t.token, pct: mine }])
     })
   }
+  /** Everything that a wallet is asked for has a number. `quit` is the last one that somebody stopped waiting for. */
+  const orders = useRef(0)
+  const quit = useRef(0)
   const working = tx.stage === 'signing' || tx.stage === 'pending'
   const short = purse !== null && hype > purse.hype
   const label = symbol.trim() || 'it'
@@ -157,8 +185,12 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
   else if (short) does = `You have ${amount(purse.hype)} HYPE`
   else [does, ready] = [rightChain ? does : `Switch to Elysium and make ${label}`, true]
 
+  const recipe = parts.map((p): Recipe[number] => [p.token, p.pct])
   const go = () => {
-    if (!connected) return onConnect()
+    if (!connected) {
+      onConnect(recipePath(recipe)).catch((e) => setTx({ stage: 'failed', why: why(e) }))
+      return
+    }
     setMade(null)
     const after = (a: Address | null) => {
       if (!a) return
@@ -168,7 +200,22 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
       setSymbol('')
       onMade()
     }
-    api.make({ draft, onStage: setTx }).then(after, (e) => setTx({ stage: 'failed', why: why(e) }))
+    const id = ++orders.current
+    /** What somebody stopped waiting for is over, unless it was signed after all. */
+    const onStage = (s: TxStage) => { if (id > quit.current || ('hash' in s && s.hash)) setTx(s) }
+    api.make({ draft, onStage }).then(after, (e) => onStage({ stage: 'failed', why: why(e) }))
+  }
+  const onStop = () => {
+    quit.current = orders.current
+    setTx({ stage: 'idle' })
+  }
+
+  const tried = trial?.of === key ? trial.it : undefined
+  const tryable = live && !!it?.ok && fresh && !working && tx.stage !== 'done' && (!connected || short)
+  const attempt = () => {
+    setTrial({ of: key, it: null })
+    const say = (it: MakingRehearsal | string) => setTrial((t) => (t?.of === key ? { of: key, it } : t))
+    api.rehearseMaking({ ...draft, name: draft.name || 'Draft', symbol: draft.symbol || 'DRAFT' }).then(say, (e) => say(why(e)))
   }
 
   const named = useMemo(() => (tray ? new Map(strata(tray.map((t) => ({ ...t, perShare: 0n, weight: null })), []).map((l) => [l.key, l])) : null), [tray])
@@ -226,6 +273,13 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
             </div>
           ))}
           {parts.length > 2 && <button type="button" className="even" onClick={() => { setSet([]); setParts((p) => level(p.map((x) => ({ ...x, pct: 100 / p.length })))) }}>Make them equal</button>}
+          {parts.length > 0 && (
+            <button type="button" className="even" onClick={() => navigator.clipboard.writeText(recipeLink(recipe)).then(() => { setCopied(true); setTimeout(() => setCopied(false), 1600) }, () => {})}>
+              {copied ? 'Copied' : 'Copy a link to this recipe'}
+            </button>
+          )}
+          {cut && <p className="tray-note">The parts in that link do not add up to 100%. It may have been cut short, so check them.</p>}
+          {missing > 0 && <p className="tray-note">{missing === 1 ? 'One token of that recipe has' : `${missing} tokens of that recipe have`} no pool here, so it was left out.</p>}
         </fieldset>
 
         <div className="last">
@@ -234,14 +288,20 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
           <label className="spend">You pay <span><input value={text} inputMode="decimal" autoComplete="off" disabled={working} onChange={(e) => { const v = field(e.target.value); if (v !== null) setText(v) }} /> HYPE</span></label>
         </div>
         <button className="go" type="submit" disabled={!ready && !working} aria-disabled={working || undefined}>{does}</button>
+        {tryable && <button className="try" type="button" aria-disabled={tried === null || undefined} onClick={() => { if (tried !== null) attempt() }}>{tried === null ? 'Running it' : tried ? 'Run it again' : `Make it and trade it, without ${connected ? 'the HYPE' : 'a wallet'}`}</button>}
         <p className="said" role="status">
-          {tx.stage === 'signing' ? `${tx.what}. Nothing moves until you sign.`
+          {tryable && tried !== undefined ? <Tried it={tried} name={symbol.trim()} />
+            : tx.stage === 'signing' ? <>{tx.what}. Nothing moves until you sign.<Stop tx={tx} onStop={onStop} /></>
             : tx.stage === 'pending' ? <>On its way. <a href={`${api.explorer}/tx/${tx.hash}`} target="_blank" rel="noreferrer">See the transaction</a>.</>
-            : tx.stage === 'done' ? <>Done. {made ? <a href={`#/w/${made}`} onClick={() => scrollTo({ top: 0 })}>Go to your well</a> : 'It exists now'}. <a href={`${api.explorer}/tx/${tx.hash}`} target="_blank" rel="noreferrer">See the transaction</a>.</>
-            : tx.stage === 'failed' ? `It did not go through. ${tx.why}`
+            : tx.stage === 'done' ? <>Done. {made ? <a href={`#/w/${made}`} onClick={() => toTheTrade()}>Go to your well</a> : 'It exists now'}. <a href={`${api.explorer}/tx/${tx.hash}`} target="_blank" rel="noreferrer">See the transaction</a>.</>
+            : tx.stage === 'failed' ? <>{!tx.unsure && 'It did not go through. '}{tx.why}{tx.hash && <> <a href={`${api.explorer}/tx/${tx.hash}`} target="_blank" rel="noreferrer">See the transaction</a>.</>}</>
             : !live ? 'The contracts are not on Elysium yet, so nothing can be made here. The drawing shows how the recipe would lie.'
             : it && !it.ok && fresh ? it.why
-            : it?.ok ? `It costs ${num(toNumber(it.hype))} HYPE and gas. You get the first share, less the thousandth that Montra’s factory locks away. The recipe can never be changed.`
+            : it?.ok ? <>
+                It costs {num(toNumber(it.hype))} HYPE and gas. You get the first share, less the thousandth that Montra’s factory locks away. The recipe can never be changed.
+                {it.specks.length > 0 && <> A speck of {listed(it.specks)} goes in too, because {it.specks.length === 1 ? 'that is what' : 'those are what'} some of these tokens pay their holders in, and a basket can only collect what it has a place for.</>}
+                {it.lost.length > 0 && <> <b>The holder rewards of {listed(it.lost)} would be lost for good:</b> what they pay in cannot be bought here.</>}
+              </>
             : 'The recipe can never be changed once it is made.'}
         </p>
       </form>
@@ -249,6 +309,18 @@ export function Maker({ api, live, list, purse, connected, rightChain, onConnect
         <Section layers={layers} seed="draft" symbol={symbol.trim()} water={water} stale={live && !fresh} liquidity={0n} block={null} small />
       </div>
     </section>
+  )
+}
+
+/** What came of making it, and of a stranger who bought some and sold it again, all of it in a rehearsal. */
+function Tried({ it, name }: { it: MakingRehearsal | string | null; name: string }) {
+  if (it === null) return <>The node is making it with the real contracts, for nobody. Then a stranger buys some. Nothing is sent.</>
+  if (typeof it === 'string') return <>It could not be run. {it}</>
+  return (
+    <>
+      A rehearsal on Elysium as it is at block {whole(it.block)}. Nothing was sent. {name || 'The basket'} is made for {num(toNumber(it.hype))} HYPE. Then
+      a stranger buys a tenth of a share for {num(toNumber(it.bought))} HYPE{it.sold !== null && <> and sells it again for {num(toNumber(it.sold))}</>}. It had a market from the moment it was made.
+    </>
   )
 }
 

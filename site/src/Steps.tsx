@@ -58,7 +58,7 @@ function Figure({ n }: { n: 1 | 2 | 3 | 4 }) {
       <path d={`M${l} ${TOP}V192H${l + S}V${TOP}`} fill="none" stroke={INK} strokeWidth="2.2" />
       <path d={`M${l - 7} ${TOP}H${l + S + 7}`} stroke={INK} strokeWidth="2.8" />
       {n === 1 && <text x={X} y="24" textAnchor="middle" className="fig-water">HYPE</text>}
-      {n === 3 && <text x={l - 12} y="154" textAnchor="end" className="fig-land" stroke={TINTS.mint}>0.1% stays</text>}
+      {n === 3 && <text textAnchor="end" className="fig-land" stroke={TINTS.mint}><tspan x={l - 9} y="148">0.1%</tspan><tspan x={l - 9} y="161">stays</tspan></text>}
       {n === 4 && (
         <>
           <text x={X} y="24" textAnchor="middle" className="fig-water">shares</text>

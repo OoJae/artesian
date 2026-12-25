@@ -17,12 +17,14 @@
  *   - Addresses are lowercase. `createdAt` is in milliseconds, as Montra has it. `Trade.time` is in seconds.
  */
 import { ARTESIAN, EXPLORER, FACTORY, POOL_MANAGER, WELLHEAD, elysium } from './config'
-import { measured } from './deployed'
+import { depths, measured } from './deployed'
+import { cashGift, give, givenGifts, giftGas, giftLink, lookInside, passOn, readGift } from './gift'
 import { list, listing } from './list'
 import { ours, trades } from './log'
 import { balances, ingredients, make, previewDraft } from './make'
 import { prices, proof, quoteBuy, quoteSell } from './quote'
-import { currentComposites, loadComposites, subscribeComposites } from './store'
+import { fees, launchQuotes, rehearse, rehearseLaunch, rehearseMaking } from './rehearse'
+import { currentComposites, hasAll, loadComposites, subscribeComposites } from './store'
 import { buy, sell } from './trade'
 import type { Artesian } from './types'
 import { wallet } from './wallet'
@@ -32,6 +34,7 @@ export const artesian: Artesian = {
   explorer: EXPLORER,
   addresses: { artesian: ARTESIAN, wellhead: WELLHEAD, poolManager: POOL_MANAGER, factory: FACTORY },
   loadComposites,
+  hasAll,
   quoteBuy,
   quoteSell,
   prices,
@@ -39,6 +42,8 @@ export const artesian: Artesian = {
   trades,
   ours,
   measured,
+  depths,
+  fees,
   ingredients,
   balances,
   buy,
@@ -47,6 +52,18 @@ export const artesian: Artesian = {
   list,
   make,
   previewDraft,
+  rehearse,
+  rehearseMaking,
+  launchQuotes,
+  rehearseLaunch,
+  give,
+  giftGas,
+  givenGifts,
+  giftLink,
+  readGift,
+  lookInside,
+  cashGift,
+  passOn,
   wallet,
 }
 

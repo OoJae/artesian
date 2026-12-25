@@ -19,8 +19,21 @@ export interface Way {
   exact: boolean
 }
 
+/** What selling the shares again would bring: HYPE, or that the pools would not take so many, or null when nobody could say. */
+type Resale = { hype: bigint } | { most: bigint | null } | null
+
 type Side = Quote['side']
 type Cost = [hype: bigint, legs: bigint[]]
+
+/**
+ * How many shares a purchase names. To spend an exact amount of HYPE the contract has to search for the number of shares it
+ * comes to, and that is two thirds of the gas. So the page asks what it comes to, and names three in a thousand fewer. That
+ * leaves room for a price that moves while somebody signs, and the HYPE that is not needed comes back in the same transaction.
+ */
+export const namedOf = (way: Pick<Way, 'via' | 'shares'>) => (way.via === 'artesian' ? way.shares - (way.shares * 3n) / 1000n : way.shares)
+/** From here on the gas that naming saves, a thousandth of a HYPE, is nothing beside the purchase. */
+const LARGE = 5n * ONE
+const namingOf = (side: Side, way: Way): Quote['naming'] => (side === 'sell' || way.via === 'own pool' ? 'no' : !way.exact ? 'must' : way.hype < LARGE ? 'may' : 'no')
 
 /** A price this far from what the shares hold is not one anybody should take without being told. */
 const FAR = 0.05
@@ -62,6 +75,8 @@ interface Seen {
   best: Way
   other: Way | null
   worth: number | null
+  /** What as many shares fetch now, before a purchase of them has moved any price. Null for a sale. */
+  back: Resale
   block: bigint
 }
 
@@ -80,6 +95,8 @@ async function look(side: Side, composite: Address, amount: bigint): Promise<See
     own: pool && along(side === 'buy' ? NATIVE : composite, [pool], amount),
     trade: artesian(side === 'buy' ? 'quoteSpend' : 'quoteSell', composite, amount),
     parts: guess ? artesian('quoteBuy', composite, guess) : null,
+    ownAway: pool && guess ? along(composite, [pool], guess) : null,
+    away: guess ? artesian('quoteSell', composite, guess) : null,
   })
   const worth = worthNow(composite, got.holds)
 
@@ -96,15 +113,28 @@ async function look(side: Side, composite: Address, amount: bigint): Promise<See
     const [hype, legs] = got.trade.it as Cost
     mint = { ...way, shares: amount, hype, legs }
   } else if (got.trade.ok) {
-    const shares = got.trade.it as bigint
-    mint = { ...way, shares, hype: amount, legs: await partsOf(composite, shares, amount, guess, got.parts) }
+    mint = { ...way, shares: got.trade.it as bigint, hype: amount, legs: null }
   } else if (side === 'buy' && revertOf(got.trade.error)?.name === 'Unsolved') {
     const most = await mostSharesFor(composite, amount, guess)
     if (most) mint = { ...way, ...most, exact: false }
   }
 
   const [best, other] = mint && own && gives(side, own) > gives(side, mint) ? [own, mint] : [mint ?? own, mint ? own : null]
-  if (best) return { best, other, worth, block }
+  if (best) {
+    if (side === 'sell') return { best, other, worth, back: null, block }
+    /** How far the guess was from the shares it came to. Close enough, its answers will do. Otherwise ask again, in one call. */
+    const off = (shares: bigint) => (guess ? Math.abs(Number(guess - shares) / Number(shares)) : 1)
+    const parts = mint && !mint.legs && !(got.parts.ok && off(mint.shares) < 0.05) ? artesian('quoteBuy', composite, mint.shares) : null
+    const near = off(best.shares) < 0.15
+    const again = near && !parts ? null : await askAll({
+      parts,
+      away: near ? null : artesian('quoteSell', composite, best.shares),
+      ownAway: near || !pool ? null : along(composite, [pool], best.shares),
+    }).then(a => a.got, () => null)
+    if (mint && !mint.legs) mint.legs = partsOf(amount, parts ? again?.parts : got.parts)
+    const [asked, sale] = near ? [guess!, got] : [best.shares, again]
+    return { best, other, worth, back: sale && (await resale(composite, best.shares, asked, [sale.away, sale.ownAway], worth)), block }
+  }
 
   const error = got.trade.ok ? null : got.trade.error
   const problem = revertOf(error) ? plain(error) : new Plain(TOO_THIN)
@@ -113,13 +143,20 @@ async function look(side: Side, composite: Address, amount: bigint): Promise<See
   throw problem
 }
 
-/** What each token costs. Taken from the guess when that was close, scaled to the HYPE that is spent. */
-async function partsOf(composite: Address, shares: bigint, hype: bigint, guess: bigint | null, parts: Answer): Promise<bigint[] | null> {
-  const off = guess ? Number(guess - shares) / Number(shares) : 1
-  const answer = parts.ok && Math.abs(off) < 0.05 ? parts : (await askAll({ it: artesian('quoteBuy', composite, shares) })).got.it
-  if (!answer.ok) return null
-  const [cost, legs] = answer.it as Cost
+/** What each token costs, scaled to the HYPE that is spent. */
+function partsOf(hype: bigint, parts: Answer | undefined): bigint[] | null {
+  if (!parts?.ok) return null
+  const [cost, legs] = parts.it as Cost
   return cost === 0n ? null : legs.map(x => (x * hype) / cost)
+}
+
+/** What `shares` would bring, from what `asked` shares bring, which are about as many. */
+async function resale(composite: Address, shares: bigint, asked: bigint, answers: Answer[], worth: number | null): Promise<Resale> {
+  const fetched = answers.flatMap(a => (a.ok ? [Array.isArray(a.it) ? (a.it[0] as bigint) : (a.it as bigint)] : []))
+  if (fetched.length) return { hype: (fetched.reduce((a, b) => (a > b ? a : b)) * shares) / asked }
+  // The pools said no, which is something else than no answer.
+  if (!answers.some(a => !a.ok && revertOf(a.error))) return null
+  return { most: await smaller('sell', composite, shares, worth, false).catch(() => null) }
 }
 
 /** The better way through, for whoever is about to trade. */
@@ -127,13 +164,15 @@ export const findWay = async (side: Side, composite: Address, amount: bigint): P
 
 async function quote(side: Side, composite: Composite, amount: bigint): Promise<Quote> {
   try {
-    const { best, other, worth, block } = await look(side, composite.address, amount)
+    const { best, other, worth, back, block } = await look(side, composite.address, amount)
     const spread = spreadOf(side, best.shares, best.hype, worth)
     return {
       side,
       composite: composite.address,
       shares: best.shares,
       hype: best.hype,
+      named: side === 'buy' ? namedOf(best) : best.shares,
+      naming: namingOf(side, best),
       legs: (best.legs ?? []).map((hype, i) => {
         const token = holdsOf(composite.address)[i]![0]
         return { token, symbol: nameOf(token), hype }
@@ -141,6 +180,8 @@ async function quote(side: Side, composite: Composite, amount: bigint): Promise<
       spread,
       via: best.via,
       other: other && gives(side, other),
+      back: back && 'hype' in back ? back.hype : null,
+      oneWay: back && 'most' in back ? back : null,
       smaller: spread !== null && spread > FAR ? await smaller(side, composite.address, amount, worth, true).catch(() => null) : null,
       block,
     }

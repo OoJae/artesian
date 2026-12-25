@@ -1,5 +1,7 @@
 import react from '@vitejs/plugin-react'
 import { defineConfig, type Plugin } from 'vite'
+import depths from '../deployments/depth.json'
+import { measured, opening } from './src/opening'
 
 declare const process: { env: Record<string, string | undefined> }
 
@@ -11,8 +13,17 @@ const previews: Plugin = {
   transformIndexHtml: (html) => (site ? html.replaceAll('content="/', `content="${site.replace(/\/$/, '')}/`) : html),
 }
 
+/** The page opens with the same words before its script has arrived as after. */
+const first: Plugin = {
+  name: 'first-lines',
+  transformIndexHtml: (html) => {
+    const { beside } = depths as { beside?: Parameters<typeof opening>[0] }
+    return html.replace('%OPENING%', opening(beside, measured(beside)))
+  },
+}
+
 export default defineConfig(({ command }) => ({
-  plugins: [react(), previews],
+  plugins: [react(), previews, first],
   build: { target: 'es2022' },
   // .env.local points at a node on this machine, so a build must not read it. VITE_… variables in the shell still count.
   envDir: command === 'build' ? false : undefined,

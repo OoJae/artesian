@@ -1,17 +1,37 @@
 /** Turns whatever went wrong into one plain sentence. */
-import { decodeErrorResult, type Hex } from 'viem'
-import { errorsAbi } from './abi'
+import type { Hex } from 'viem'
+import { causes, isRefusal, revertOf } from './causes'
 import { nameOf } from './store'
+
+export { isRefusal, revertOf, unheard } from './causes'
 
 /** An error whose message is already fit to show. Everything this library throws is one of these. */
 export class Plain extends Error {
   override name = 'Plain'
   /** When an amount was too large for the pools: the largest one found that is not. */
   most: bigint | null = null
+  /** The transaction it is about, when one was sent. */
+  hash: Hex | null = null
+  /** Nobody can say yet whether it went through, so it must not be called a failure. */
+  unsure = false
 }
 
 const TOO_THIN = 'The pools behind it are too thin for this much.'
 const NO_ANSWER = 'Elysium did not answer. Try again in a moment.'
+const NO_REASON = 'That did not work, and the network did not say why. Try again.'
+
+/** Something was sent, or may have been, and that is all that is known. */
+export function doubt(message: string, hash: Hex | null = null): Plain {
+  return Object.assign(new Plain(message), { unsure: true, hash })
+}
+
+/** Something was sent, and it is known that nothing came of it. */
+export function undone(message: string, hash: Hex): Plain {
+  return Object.assign(new Plain(message), { hash })
+}
+
+/** Whether an error says nothing about what was asked for. */
+export const isVague = (error: Plain) => error.message === NO_ANSWER || error.message === NO_REASON
 
 export function plain(error: unknown): Plain {
   return error instanceof Plain ? error : new Plain(sentence(error))
@@ -26,7 +46,7 @@ function sentence(error: unknown): string {
   if (/out of gas|gas required exceeds|intrinsic gas/i.test(text)) return 'This needs more gas than one transaction may use.'
   if (/HttpRequestError|TimeoutError|fetch|network|timed? ?out|rate limit|429|50[234]/i.test(text)) return NO_ANSWER
   if (/revert/i.test(text)) return TOO_THIN
-  return 'That did not work, and the network did not say why. Try again.'
+  return NO_REASON
 }
 
 /** What a contract meant by its error, for the people reading it. */
@@ -64,40 +84,4 @@ function explain(name: string, args: readonly unknown[]): string | null {
     case 'SafeERC20FailedOperation': return `${token()} does not transfer exactly, so no composite can hold it.`
     default: return null
   }
-}
-
-/** Whether the person said no, as opposed to something breaking. */
-export function isRefusal(error: unknown): boolean {
-  for (const e of causes(error)) {
-    if (e.code === 4001 || e.code === 'ACTION_REJECTED' || e.name === 'UserRejectedRequestError') return true
-    if (/user (rejected|denied|cancell?ed|disapproved)|(rejected|denied|cancell?ed) by (the )?user/i.test(String(e.message ?? ''))) return true
-  }
-  return false
-}
-
-/** The contract error inside, out of however many wrappings. */
-export function revertOf(error: unknown): { name: string; args: readonly unknown[] } | null {
-  for (const e of causes(error)) {
-    for (const data of [e.raw, e.data, (e.data as { data?: unknown } | undefined)?.data]) {
-      if (typeof data === 'string' && /^0x[0-9a-f]{8,}$/i.test(data)) return unwrap(data as Hex)
-    }
-  }
-  return null
-}
-
-function unwrap(data: Hex): { name: string; args: readonly unknown[] } {
-  try {
-    const { errorName, args = [] } = decodeErrorResult({ abi: errorsAbi, data })
-    if (errorName === 'WrappedError') return unwrap(args[2] as Hex)
-    if (errorName === 'UnexpectedRevertBytes') return unwrap(args[0] as Hex)
-    return { name: errorName, args }
-  } catch {
-    return { name: 'unknown', args: [] }
-  }
-}
-
-type Loose = Error & { code?: unknown; data?: unknown; raw?: unknown; details?: unknown }
-
-function* causes(error: unknown): Generator<Loose> {
-  for (let e = error as Loose | undefined, i = 0; e && typeof e === 'object' && i < 12; e = e.cause as Loose | undefined, ++i) yield e
 }

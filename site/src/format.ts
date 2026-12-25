@@ -19,6 +19,10 @@ export function num(x: number, sig = 4, even = false): string {
 
 export const amount = (v: bigint, decimals = 18, sig = 4, even = false): string => num(toNumber(v, decimals), sig, even)
 
+/** The same, but never more than there is: for an amount that somebody is about to send. */
+export const atMost = (v: bigint, decimals = 18, sig = 4): string =>
+  toNumber(v, decimals) < 1e-6 ? amount(v, decimals, sig) : toNumber(v, decimals).toLocaleString('en-US', { maximumSignificantDigits: Math.max(sig, v / 10n ** BigInt(decimals) >= 1000n ? 6 : sig), roundingMode: 'floor' } as Intl.NumberFormatOptions)
+
 export function usd(x: number | null): string {
   if (x === null) return 'not priced'
   if (x === 0) return '$0'

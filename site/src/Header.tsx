@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react'
 import { short, whole } from './format'
+import { useLate } from './hooks'
 import type { Address } from './lib/types'
-import { FILM, jump } from './links'
+import { BRIDGE, FILM, inMetaMask, jump } from './links'
 
 interface Props {
   wells: number | null
@@ -12,16 +13,24 @@ interface Props {
   onOpen(v: boolean): void
   onConnect(id: string): Promise<void>
   onLeave(): void
+  /** The address of what is being looked at, to open it elsewhere. */
+  path: string
 }
 
-export function Header({ wells, block, account, options, open, onOpen, onConnect, onLeave }: Props) {
+/** A phone or a tablet, where wallets are apps with a browser of their own. */
+const touch = () => matchMedia('(pointer: coarse)').matches
+
+export function Header({ wells, block, account, options, open, onOpen, onConnect, onLeave, path }: Props) {
   const box = useRef<HTMLDivElement>(null)
   const [problem, fail] = useState<string | null>(null)
   const [busy, set] = useState(false)
+  /** It was closed without an answer, or its question is behind this window. */
+  const silent = useLate(busy, 8_000)
   useEffect(() => {
     if (!open) return
     fail(null)
-    box.current?.querySelector<HTMLElement>('.menu button')?.focus()
+    set(false)
+    box.current?.querySelector<HTMLElement>('.menu button, .menu a')?.focus()
     const away = (e: Event) => {
       if (e instanceof KeyboardEvent ? e.key === 'Escape' : !box.current?.contains(e.target as Node)) {
         onOpen(false)
@@ -50,10 +59,10 @@ export function Header({ wells, block, account, options, open, onOpen, onConnect
     <header className="title">
       <a className="name" href="#/">Artesian</a>
       <ul>
-        <li>Elysium</li>
-        <li>Sheet 99901</li>
-        <li className="wide">{wells === null ? 'Counting wells' : `${wells} wells`}</li>
-        <li className="wide">Surveyed at block <span className="tab">{block === null ? '…' : whole(block)}</span></li>
+        <li>Uniswap v4 on Elysium</li>
+        <li className="wide">Sheet 99901</li>
+        <li>{wells === null ? 'Counting wells' : `${wells} wells`}</li>
+        <li><span><span className="wide">Surveyed at block</span><span className="slim">Block</span></span> <span className="tab">{block === null ? '…' : whole(block)}</span></li>
       </ul>
       <nav aria-label="Sheet">
         <a href="#wells" onClick={jump('wells')}>Wells</a>
@@ -71,15 +80,21 @@ export function Header({ wells, block, account, options, open, onOpen, onConnect
               <button type="button" onClick={() => { onLeave(); onOpen(false) }}>Disconnect</button>
             ) : options.length ? (
               options.map((w) => (
-                <button key={w.id} type="button" disabled={busy} onClick={() => pick(w.id)}>
+                <button key={w.id} type="button" disabled={busy && !silent} onClick={() => pick(w.id)}>
                   {w.icon && <img src={w.icon} alt="" width="18" height="18" />}
                   {w.name}
                 </button>
               ))
+            ) : touch() ? (
+              <>
+                <a href={inMetaMask(path)}>Open this page in MetaMask</a>
+                <p>This browser has no wallet. Rabby, OKX Wallet and others have a browser of their own as well: open this page there. You can look around without one.</p>
+              </>
             ) : (
               <p>No wallet found in this browser. You can look around without one. To trade, open this page where you keep a wallet.</p>
             )}
-            {problem && <p role="alert">{problem}</p>}
+            {problem ? <p role="alert">{problem}</p> : silent && <p role="status">Your wallet has not answered. Look for its window, or press again.</p>}
+            {(account || options.length > 0) && <p className="fuel">Trades take HYPE on Elysium, a chain of its own. <a href={BRIDGE} target="_blank" rel="noreferrer">Bring some over</a> on Montra’s bridge page.</p>}
           </div>
         )}
       </div>

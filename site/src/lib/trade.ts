@@ -1,24 +1,28 @@
 /** Buying and selling, through Wellhead. Every step is rehearsed on chain before the wallet is asked to sign it. */
-import { encodeFunctionData, parseEventLogs, parseSignature, recoverTypedDataAddress, type Hex, type TransactionReceipt } from 'viem'
+import { encodeFunctionData, parseEventLogs, parseSignature, recoverTypedDataAddress, type Hex, type ReplacementReason, type TransactionReceipt } from 'viem'
 import { artesianAbi, compositeAbi, errorsAbi, poolManagerAbi, wellheadAbi } from './abi'
 import { holding, readAll } from './chain'
 import { ARTESIAN, NATIVE, POOL_MANAGER, WELLHEAD, chain, elysium } from './config'
-import { Plain, isRefusal, plain } from './plain'
-import { findWay, type Way } from './quote'
+import { Plain, doubt, isRefusal, isVague, plain, undone } from './plain'
+import { findWay, namedOf, type Way } from './quote'
 import { composites, holdsOf, refreshChain } from './store'
-import type { Address, Composite, Kept, TxStage } from './types'
+import type { Address, Artesian, Composite, Kept, TxStage } from './types'
 import { signer } from './wallet'
 
 type OnStage = (stage: TxStage) => void
-type Signer = Awaited<ReturnType<typeof signer>>
+/** Whoever signs: the connected wallet, or the account in the link of a gift. */
+export type Signer = Pick<Awaited<ReturnType<typeof signer>>, 'account'> & { client: Pick<Awaited<ReturnType<typeof signer>>['client'], 'sendTransaction' | 'signTypedData'> }
 
 const CHECKING = 'Checking it against the chain'
 const MOVED = 'The price moved past the least you would accept. Nothing was traded.'
 const abi = [...wellheadAbi, ...errorsAbi] as const
+/** How long to wait for a transaction to land, in milliseconds. */
+const LONG = 180_000
+const pause = (ms: number) => new Promise(done => setTimeout(done, ms))
 
-/** An amount for a sentence: five figures are plenty. */
+/** An amount for a sentence: five figures are plenty. Rounded down, so that it is never more than there is. */
 export const show = (amount: bigint, decimals = 18) =>
-  (Number(amount) / 10 ** decimals).toLocaleString('en-US', { maximumSignificantDigits: 5 })
+  (Number(amount) / 10 ** decimals).toLocaleString('en-US', { maximumSignificantDigits: 5, roundingMode: 'floor' } as Intl.NumberFormatOptions)
 
 /** Runs a trade from start to finish, reporting each stage. It never throws: a failure is a stage too. */
 export async function carryOut<T>(onStage: OnStage, work: () => Promise<T>): Promise<T | null> {
@@ -26,7 +30,8 @@ export async function carryOut<T>(onStage: OnStage, work: () => Promise<T>): Pro
     onStage({ stage: 'signing', what: CHECKING })
     return await work()
   } catch (error) {
-    onStage({ stage: 'failed', why: plain(error).message })
+    const { message, hash, unsure } = plain(error)
+    onStage({ stage: 'failed', why: message, ...(hash && { hash }), ...(unsure && { unsure }) })
     return null
   }
 }
@@ -45,6 +50,28 @@ export async function deadline(): Promise<bigint> {
 const MOST_GAS = 32_000_000n
 
 /**
+ * Waits for a transaction to land. A node that is busy says nothing about it, so then it is asked again. Only when the time is
+ * up does this give up, and then nobody knows, which is what it says.
+ */
+async function landed(hash: Hex): Promise<TransactionReceipt> {
+  const until = Date.now() + LONG
+  let instead: ReplacementReason | null = null
+  for (;;) {
+    const timeout = until - Date.now()
+    if (timeout <= 0) throw doubt('It was sent, but has not landed after three minutes. Look at it in the explorer before you try again.', hash)
+    try {
+      const receipt = await chain.waitForTransactionReceipt({ hash, timeout, onReplaced: it => { instead = it.reason } })
+      if (instead === 'cancelled') throw undone('You cancelled it in your wallet after it was sent. Nothing was traded.', receipt.transactionHash)
+      if (instead === 'replaced') throw undone('Your wallet sent something else in its place. Nothing was traded here.', receipt.transactionHash)
+      return receipt
+    } catch (error) {
+      if (error instanceof Plain) throw error
+      await pause(1_500)
+    }
+  }
+}
+
+/**
  * Rehearses a call, asks the wallet to send it, and waits for it to land. It brings half as much gas again as it needs:
  * with too little, Artesian cannot compare a token's two pools and goes by the first, which can get a hair less.
  */
@@ -60,36 +87,43 @@ export async function send(by: Signer, call: { data: Hex; to: Address; value?: b
   if (have < value + fee) throw new Plain(`Leave about ${show(fee)} HYPE in your wallet for gas.`)
 
   onStage({ stage: 'signing', what })
-  const hash = await by.client.sendTransaction({ to: call.to, data: call.data, value, gas, chain: elysium })
-  onStage({ stage: 'pending', hash })
-  const receipt = await chain.waitForTransactionReceipt({ hash, timeout: 180_000 }).catch(() => {
-    throw new Plain('It was sent, but has not landed after three minutes. Look at it in the explorer before trying again.')
+  const hash = await by.client.sendTransaction({ to: call.to, data: call.data, value, gas, chain: elysium }).catch(error => {
+    // Some wallets send it, lose their own node, and then answer with an error. So an error that gives no reason proves nothing.
+    throw isVague(plain(error)) ? doubt('Your wallet answered with an error, and it may have sent it all the same. Look there before you try again.') : error
   })
+  onStage({ stage: 'pending', hash })
+  const receipt = await landed(hash)
   if (receipt.status === 'reverted') {
     // Run it again to hear why. By now it might even work, which means the price moved back.
-    await chain.call({ ...tx, gas })
-    throw new Plain(MOVED)
+    const why = await chain.call({ ...tx, gas }).then(() => null, plain)
+    throw undone(why && !isVague(why) ? why.message : 'It landed, but the price had moved by then, so it was undone. Only its gas is gone.', receipt.transactionHash)
   }
   return receipt
 }
 
-export function buy({ composite, hype, minShares, onStage }: { composite: Composite; hype: bigint; minShares: bigint; onStage: OnStage }): Promise<void> {
+/**
+ * Naming the shares takes a third of the gas and stops when the price rises past the HYPE sent. Spending all of the HYPE goes
+ * through as long as it brings `minShares`. Whoever buys has chosen, unless no number of shares comes to exactly that much.
+ */
+export function buy({ composite, hype, minShares, naming = false, onStage }: Parameters<Artesian['buy']>[0]): Promise<void> {
   return carryOut(onStage, async () => {
     const by = await signer()
     const [way, until] = await Promise.all([findWay('buy', composite.address, hype), deadline()])
     if (way.shares < minShares) throw new Plain(MOVED)
-    const data = way.exact
-      ? encodeFunctionData({ abi, functionName: 'swap', args: [[way.pool], NATIVE, hype, minShares, by.account, until] })
-      : // No number of shares comes to exactly this much HYPE. Ask for a round number of them, and get the change back.
-        encodeFunctionData({ abi, functionName: 'buy', args: [composite.address, way.shares, by.account, until] })
-    const receipt = await send(by, { to: WELLHEAD!, data, value: hype }, `Buy ${show(way.shares)} ${composite.symbol}`, onStage)
-    done(way, composite, receipt, `${show(sharesTo(by.account, composite.address, receipt))} ${composite.symbol}`, onStage)
+    const names = way.via === 'artesian' && (naming || !way.exact)
+    const usual = namedOf(way)
+    const shares = !names ? way.shares : naming || usual < minShares ? minShares : usual
+    const data = names
+      ? encodeFunctionData({ abi, functionName: 'buy', args: [composite.address, shares, by.account, until] })
+      : encodeFunctionData({ abi, functionName: 'swap', args: [[way.pool], NATIVE, hype, minShares, by.account, until] })
+    const receipt = await send(by, { to: WELLHEAD!, data, value: hype }, `Buy ${names ? '' : 'about '}${show(shares)} ${composite.symbol}`, onStage)
+    done(way, composite, receipt, `${show(sharesTo(by.account, composite.address, receipt))} ${composite.symbol}`, onStage, names ? hype - hypeFrom(way, receipt) : 0n)
   }) as Promise<void>
 }
 
-export function sell({ composite, shares, minHype, onStage }: { composite: Composite; shares: bigint; minHype: bigint; onStage: OnStage }): Promise<void> {
+export function sell({ composite, shares, minHype, onStage, by: given }: { composite: Composite; shares: bigint; minHype: bigint; onStage: OnStage; by?: Signer }): Promise<void> {
   return carryOut(onStage, async () => {
-    const by = await signer()
+    const by = given ?? (await signer())
     const token = { address: composite.address, abi: compositeAbi } as const
     const [way, held, allowed, until] = await Promise.all([
       findWay('sell', composite.address, shares),
@@ -118,8 +152,8 @@ export function sell({ composite, shares, minHype, onStage }: { composite: Compo
 }
 
 /** Says that it is done, and then, once that has been read, what it left behind in the basket. */
-function done(way: Way, composite: Composite, receipt: TransactionReceipt, got: string, onStage: OnStage) {
-  const stage = { stage: 'done', hash: receipt.transactionHash, got, via: way.via } as const
+function done(way: Way, composite: Composite, receipt: TransactionReceipt, got: string, onStage: OnStage, change = 0n) {
+  const stage = { stage: 'done', hash: receipt.transactionHash, got, via: way.via, change } as const
   void refreshChain()
   onStage({ ...stage, kept: null })
   // Through the composite's own pool nothing inside is touched, so there is nothing to compare.

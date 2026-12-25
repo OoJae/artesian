@@ -15,18 +15,25 @@
     <meta property="og:type" content="website" />
     <meta property="og:site_name" content="Artesian" />
     <meta property="og:image" content="/og.png" />
-    <meta property="og:image:width" content="1200" />
-    <meta property="og:image:height" content="630" />
+    <meta property="og:image:width" content="2400" />
+    <meta property="og:image:height" content="1260" />
     <meta property="og:image:alt" content="A cross-section of the composite AI: seven stocks as layers of rock, a well through them, and an empty basin on top." />
     <meta name="twitter:card" content="summary_large_image" />
     <script>
       // /w/0x… is the address to share, with a picture of its own. The app itself goes by #/w/0x…
-      const shared = /^\/w\/(0x[0-9a-f]{40})\/?$/i.exec(location.pathname)
+      const shared = /^\/w\/([^/]+)/.exec(location.pathname)
       if (shared) history.replaceState(null, '', '/#/w/' + shared[1].toLowerCase())
     </script>
   </head>
   <body>
-    <div id="root"></div>
+    <!-- The first lines are here already, so that they show before the script has arrived. The app then draws the whole page. -->
+    <div id="root">
+      <header class="title"><a class="name" href="#/">Artesian</a><ul><li>Uniswap v4 on Elysium</li><li class="wide">Sheet 99901</li></ul></header>
+      <main><section class="hero"><div class="section"><div class="sky">
+        <h1>This pool is empty. <em>Buy from it.</em></h1>
+        <p>%OPENING% <a href="/demo.mp4">Watch one minute of it</a>.</p>
+      </div></div></section></main>
+    </div>
     <noscript>Artesian reads its prices from the chain in your browser, so it needs JavaScript.</noscript>
     <script type="module" src="/src/main.tsx"></script>
   </body>

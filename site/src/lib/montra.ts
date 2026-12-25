@@ -9,11 +9,17 @@ export interface Card {
   name: string
   symbol: string
   byMontra: boolean
+  /** Its name passes for one of Montra's own, and Montra did not make it. Their docs ask to say so beside the name. */
+  house: boolean
+  /** The tokens inside whose holder rewards are lost to it for good. Their docs ask to show it before anyone buys. */
+  stranded: Address[]
   creator: Address
   createdAt: number
   supply: string
   holders: number
   imageUrl: string | null
+  /** What one share is worth, by Montra. It leaves out the holder rewards that the basket has not collected yet. */
+  value?: { usd: number | null } | null
   pool: { poolId: Hex; depthHype: string } | null
 }
 
@@ -67,4 +73,17 @@ export async function fetchRoute(token: Address, holder: Address | null): Promis
   if (leg?.route) return leg.route.hops
   const { assets } = await get<{ assets: Priced[] }>(`/assets?search=${token}&limit=5`)
   return assets.find(a => a.address === token)?.route?.hops ?? null
+}
+
+/** What one share held at the end of a day. */
+export interface Day {
+  t: number
+  usd: number
+  hype: number
+}
+
+/** Day by day since the first, by Montra's prices. */
+export async function fetchHistory(composite: Address): Promise<Day[]> {
+  const { points } = await get<{ points: { t: number; usd: number | null; hype: string | null }[] }>(`/${composite}/series?range=all`)
+  return points.flatMap(p => (p.usd && Number(p.hype) ? [{ t: p.t, usd: p.usd, hype: Number(p.hype) }] : []))
 }

@@ -5,14 +5,14 @@ import { along, artesian, askAll, readAll, type Read } from './chain'
 import { ARTESIAN, NATIVE, ONE, QUOTE_GAS, WELLHEAD, WHYPE, chain } from './config'
 import { Plain, plain } from './plain'
 import {
-  NOT_DEPLOYED, currentComposites, decimalsOf, hypeUsd, nameOf, refreshChain, routeTo, takeCreations, tokens, worthOf,
+  NOT_DEPLOYED, currentComposites, decimalsOf, hypeUsd, isComposite, nameOf, refreshChain, routeTo, takeCreations, tokens, worthOf,
 } from './store'
 import { carryOut, deadline, send, show } from './trade'
 import type { Address, Artesian, Draft, Ingredient, TxStage } from './types'
 import { signer } from './wallet'
 
 /** What the maker of a composite receives: one share, less the thousandth Montra's factory locks away. */
-const FIRST = ONE - ONE / 1000n
+export const FIRST = ONE - ONE / 1000n
 /** Montra's factory takes no less than this many base units of any token in the first share. */
 const LEAST_UNITS = 1_000_000n
 const MOST_TOKENS = 16
@@ -60,13 +60,10 @@ export async function ingredients(): Promise<Ingredient[]> {
 const isBasket = (from: Address) => from !== NATIVE && from !== WHYPE
 
 /**
- * How much of each token its part of the HYPE buys now, and which of them the composite should collect holder rewards
- * from. One call, or two when a token is priced in a composite, which has to be minted first. Nothing is bought.
- *
- * The factory asks each marked token for its rewardAsset() and refuses the recipe unless that is in it too, reading zero as
- * native HYPE, which lands as WHYPE. So ask the token itself, mark it only when the answer fits, and leave the rest alone.
+ * How much of each token its part of the HYPE buys now, and which token each of them pays its holders in, if it does. One
+ * call, or two when a token is priced in a composite, which has to be minted first. Nothing is bought.
  */
-async function shop(assets: Address[], spend: bigint[]): Promise<{ units: bigint[]; claimMask: bigint }> {
+async function shop(assets: Address[], spend: bigint[]): Promise<{ units: bigint[]; pays: (Address | null)[] }> {
   const routes = assets.map(token => {
     const route = routeTo(token)
     if (!route) throw new Plain(`${nameOf(token)} has no pool we can use.`)
@@ -91,13 +88,40 @@ async function shop(assets: Address[], spend: bigint[]): Promise<{ units: bigint
     if (!answer.ok) throw new Plain(`The pool for ${nameOf(assets[i]!)} is too thin for its part. Give it less, or spend less.`)
     return (Array.isArray(answer.it) ? answer.it[0] : answer.it) as bigint
   })
-  const claimMask = assets.reduce((mask, _, i) => {
+  const pays = assets.map((_, i) => {
     const answer = got[`reward ${i}`]!
-    if (!answer.ok) return mask
+    if (!answer.ok) return null
     const reward = (answer.it as Address).toLowerCase() as Address
-    return assets.includes(reward === NATIVE ? WHYPE : reward) ? mask | (1n << BigInt(i)) : mask
+    return reward === NATIVE ? WHYPE : reward
+  })
+  return { units, pays }
+}
+
+/** One token of a recipe. A speck is there only so that rewards paid in it have somewhere to land. */
+interface Part {
+  token: Address
+  units: bigint
+  speck: boolean
+}
+
+/**
+ * Some launches pay whoever holds them, in WHYPE or in another token. A composite collects that only if its maker marks the
+ * launch when it is made, and the factory lets a launch be marked only if the token it pays in is in the recipe too. If not, the
+ * rewards are lost for good. So where that token is missing, put in the least the factory takes, which is worth nothing.
+ */
+function withRoomForRewards(parts: Part[], pays: (Address | null)[]): { all: Part[]; claimMask: bigint; lost: Address[] } {
+  const inside = new Set(parts.map(p => p.token))
+  const missing = [...new Set(pays.filter((r): r is Address => r !== null && !inside.has(r)))]
+  const can = (token: Address) => token === WHYPE || (isComposite(token) ? currentComposites().some(c => c.address === token && c.tradable.ok) : routeTo(token) !== null)
+  const specks = missing.filter(can).map((token): Part => ({ token, units: LEAST_UNITS, speck: true }))
+  const all = [...parts, ...specks].sort((a, b) => (a.token < b.token ? -1 : 1))
+  const paidIn = new Map(parts.map((p, i) => [p.token, pays[i] ?? null]))
+  const holds = new Set(all.map(p => p.token))
+  const claimMask = all.reduce((mask, { token }, i) => {
+    const reward = paidIn.get(token)
+    return reward && holds.has(reward) ? mask | (1n << BigInt(i)) : mask
   }, 0n)
-  return { units, claimMask }
+  return { all, claimMask, lost: parts.filter((_, i) => pays[i] && !holds.has(pays[i]!)).map(p => p.token) }
 }
 
 /** What the whole thing costs, by making it and undoing it. The payer is WHYPE itself, an address that always has HYPE. */
@@ -115,7 +139,7 @@ async function costOf(recipe: Recipe, budget: bigint): Promise<bigint> {
 }
 
 /** Checks a draft and turns it into a recipe whose one share costs what the draft spends. */
-async function plan(draft: Draft): Promise<{ recipe: Recipe; cost: bigint }> {
+export async function plan(draft: Draft): Promise<{ recipe: Recipe; cost: bigint; specks: Address[]; lost: Address[] }> {
   if (!ARTESIAN || !WELLHEAD) throw new Plain(NOT_DEPLOYED)
   const name = draft.name.trim()
   const symbol = draft.symbol.trim()
@@ -131,17 +155,23 @@ async function plan(draft: Draft): Promise<{ recipe: Recipe; cost: bigint }> {
   if (!name || !symbol) throw new Plain('Give it a name and a symbol.')
   if (draft.hype <= 0n) throw new Plain('Enter how much HYPE to spend.')
 
-  const assets = parts.map(p => p.token)
+  const picked = parts.map(p => p.token)
   const spend = parts.map(p => (draft.hype * BigInt(Math.round((p.weight / sum) * 1e9))) / 1_000_000_000n)
-  const found = await shop(assets, spend)
-  let { units } = found
-  enough(assets, units, draft.hype)
+  const found = await shop(picked, spend)
+  enough(picked, found.units, draft.hype)
+  const { all, claimMask, lost } = withRoomForRewards(picked.map((token, i) => ({ token, units: found.units[i]!, speck: false })), found.pays)
+  const specks = all.filter(p => p.speck).map(p => p.token)
+  if (all.length > MOST_TOKENS) {
+    throw new Plain(`Some of these pay their holders in ${specks.map(nameOf).join(' and ')}, which has to be in there too, and that makes ${all.length}. A recipe holds at most ${MOST_TOKENS}. Take one out.`)
+  }
 
-  const recipe = { name, symbol, assets, units, claimMask: found.claimMask }
+  const assets = all.map(p => p.token)
+  let units = all.map(p => p.units)
+  const recipe = { name, symbol, assets, units, claimMask }
   let cost = await costOf(recipe, draft.hype)
   if (cost > draft.hype) {
     // Each token was priced alone, but tokens that share a pool push its price for one another. Take a little off all.
-    units = units.map(u => (u * draft.hype * 9999n) / (cost * 10_000n))
+    units = all.map(p => (p.speck ? p.units : (p.units * draft.hype * 9999n) / (cost * 10_000n)))
     enough(assets, units, draft.hype)
     recipe.units = units
     cost = await costOf(recipe, draft.hype)
@@ -155,7 +185,7 @@ async function plan(draft: Draft): Promise<{ recipe: Recipe; cost: bigint }> {
         'The pools are too thin for that much. Spend less.',
     )
   }
-  return { recipe, cost }
+  return { recipe, cost, specks, lost }
 }
 
 /** Montra's factory wants a million base units of each token. For a stock token with 8 decimals that is a hundredth of a share. */
@@ -175,14 +205,14 @@ function enough(assets: Address[], units: bigint[], hype: bigint) {
 
 export const previewDraft: Artesian['previewDraft'] = async draft => {
   try {
-    const { recipe, cost } = await plan(draft)
+    const { recipe, cost, specks, lost } = await plan(draft)
     const units = recipe.assets.map((token, i) => ({
       token,
       symbol: nameOf(token),
       decimals: decimalsOf(token),
       amount: recipe.units[i]!,
     }))
-    return { ok: true, hype: cost, units }
+    return { ok: true, hype: cost, units, specks: specks.map(nameOf), lost: lost.map(nameOf) }
   } catch (error) {
     return { ok: false, why: plain(error).message }
   }

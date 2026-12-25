@@ -1,7 +1,7 @@
 import { readFileSync, existsSync } from 'node:fs'
 import { join } from 'node:path'
 import {
-  createPublicClient, createWalletClient, defineChain, http, fallback, parseAbi, type Address, type Hex,
+  createPublicClient, createWalletClient, defineChain, encodeAbiParameters, http, fallback, keccak256, parseAbi, type Address, type Hex,
 } from 'viem'
 import { privateKeyToAccount } from 'viem/accounts'
 
@@ -72,6 +72,16 @@ export function artifact(name: string): { abi: any[]; bytecode: Hex } {
 export const data = <T,>(name: string): T => JSON.parse(readFileSync(join(ROOT, 'contracts/data', name), 'utf8'))
 
 export interface Key { currency0: Address; currency1: Address; fee: number; tickSpacing: number; hooks: Address }
+const TIERS = [[100, 1], [500, 10], [3000, 60], [10_000, 200]] as const
+/** The ordinary pool of a composite, found by trying the usual fees against the id that Montra gives for it. */
+export function ownPool(composite: Address, id: Hex): Key | null {
+  const types = [{ type: 'address' }, { type: 'address' }, { type: 'uint24' }, { type: 'int24' }, { type: 'address' }] as const
+  for (const [fee, tickSpacing] of TIERS) {
+    if (keccak256(encodeAbiParameters(types, [ZERO, composite, fee, tickSpacing, ZERO])) === id) return { currency0: ZERO, currency1: composite, fee, tickSpacing, hooks: ZERO }
+  }
+  return null
+}
+
 export interface Listing { symbol: string; token: Address; amount: string; usd: number | null; decimals: number; key: Key }
 
 export const erc20 = parseAbi([
