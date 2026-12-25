@@ -289,7 +289,7 @@ the gift, and until it is opened the giver can take it back. Whoever has the lin
   would get worse or fail, and your own limit would still hold.
 - **A quote is not an oracle.** It moves with the pools behind it, inside a single block. Do not lend against it.
 - **A gift is only as safe as its link.** Whoever sees it can take what is in it. If it is lost, the giver's browser still has it, and nobody else does.
-- **Nobody else uses it yet.** No other site or app sends trades here. The only ones so far are five of our own, made to show that it works.
+- **Nobody else uses it yet.** No other site or app sends trades here. The only ones so far are six of our own, made to show that it works.
   Montra's site follows pools without a hook, and [the hooks its rules name](https://composites.montramarkets.xyz/docs/integrate). This is not one of them today.
 - **The pool's stored price means nothing.** A chart or an aggregator that reads it will see 1.0. It has to ask for a quote instead.
 
