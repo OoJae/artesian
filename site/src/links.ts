@@ -1,5 +1,5 @@
 /** The public repository. The link is left out when this is null. */
-export const SOURCE_URL: string | null = null
+export const SOURCE_URL: string | null = 'https://github.com/OoJae/artesian'
 
 /** One minute of it working: site/public/demo.mp4. */
 export const FILM = '/demo.mp4'

@@ -9,7 +9,7 @@ swap the hook buys each token the composite holds, in that token's own pool, and
 shares and sells the tokens. The pool itself is always empty, and the price is what the tokens inside cost at that moment.
 
 **The same 100 HYPE, three ways.** BEDROCK is Montra's own composite, and its own pool holds about $19,000. On 25 December 2026, 100 HYPE bought
-623 BEDROCK there and 673 in the empty pool, by Uniswap's own quoter, and 674 through Montra's zap, all at one block. So this is the zap's
+623 BEDROCK there and 672 in the empty pool, by Uniswap's own quoter, and 673 through Montra's zap, all at one block. So this is the zap's
 depth, in a pool that any v4 swap can include. [Two commands](#check-it-with-a-terminal) show what the pools give now.
 
 An artesian well needs no pump: the water rises on its own pressure, from rock far below. An Artesian pool needs no
@@ -30,12 +30,12 @@ before the price has moved 5%, whichever is less. On 25 December 2026:
 
 | Composite | HYPE or dollars inside | All its shares hold | Its own pool | The empty one here |
 | --- | ---: | ---: | ---: | ---: |
-| BEDROCK | 54% | $9,440 | 13 HYPE | **800 HYPE** |
-| HOPE | 54% | $3.93 | 0.001 HYPE | **760 HYPE** |
+| BEDROCK | 54% | $9,440 | 12 HYPE | **820 HYPE** |
+| HOPE | 54% | $3.93 | 0.001 HYPE | **790 HYPE** |
 | FOX | none | $2.05 | nothing in it | **170 HYPE** |
-| SACK | none | $12.86 | 0.0008 HYPE | **54 HYPE** |
-| COMPUTE | none | $8,230 | 16 HYPE | **19 HYPE** |
-| ELON | none | $9,300 | **30 HYPE** | 7.2 HYPE |
+| SACK | none | $12.86 | 0.0008 HYPE | **56 HYPE** |
+| COMPUTE | none | $8,230 | 17 HYPE | **20 HYPE** |
+| ELON | none | $9,300 | **30 HYPE** | 7.8 HYPE |
 | MEGACAP | none | $8,200 | **9.7 HYPE** | 6.1 HYPE |
 
 HYPE inside a basket needs no pool, so a basket with much of it goes deep. FOX holds only MONTRA and KNTQ, and SACK six tokens from
@@ -154,7 +154,7 @@ the gas. On 25 December 2026 it was 623 shares in the pool with $19,000 in it:
 cast call $QUOTER "$ASK" "(($NONE,$BEDROCK,3000,60,$NONE),true,100000000000000000000,0x)" --rpc-url $RPC
 ```
 
-and 673 in the empty one:
+and 672 in the empty one:
 
 ```sh
 cast call $QUOTER "$ASK" "(($NONE,$BEDROCK,0,60,$ARTESIAN),true,100000000000000000000,0x)" --rpc-url $RPC
